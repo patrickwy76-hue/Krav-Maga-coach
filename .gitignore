@@ -1,0 +1,11 @@
+# Lokale PDF-Unterlagen (nicht ins öffentliche GitHub-Repo)
+*.pdf
+
+# Lokale Backup- & Download-Kopien
+*_backup_*.html
+index (1).html
+*.bak
+
+# Systemdateien
+.DS_Store
+Thumbs.db

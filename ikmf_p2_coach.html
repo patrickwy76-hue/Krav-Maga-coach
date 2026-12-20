@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>IKMF P2 Coach - Tactical Training App</title>
     
     <!-- PWA & Mobile Web App Meta Tags -->
@@ -85,14 +85,14 @@
             <!-- Top Header Action Controls -->
             <div class="flex items-center space-x-2">
                 <!-- Days to Exam Badge -->
-                <div id="header-countdown-badge" class="bg-tactical-800 border border-slate-700 px-3 py-1.5 rounded-lg flex items-center space-x-1.5 text-xs font-medium cursor-pointer hover:border-amber-500 transition-colors" onclick="switchTab('dashboard')">
+                <button type="button" id="header-countdown-badge" class="bg-tactical-800 border border-slate-700 px-3 py-1.5 rounded-lg flex items-center space-x-1.5 text-xs font-medium cursor-pointer hover:border-amber-500 transition-colors" onclick="switchTab('dashboard')" title="Zum Dashboard & Prüfungs-Countdown">
                     <i data-lucide="shield-alert" class="w-4 h-4 text-amber-500"></i>
                     <span id="header-days-count" class="text-amber-400 font-bold">-- Tage</span>
-                </div>
+                </button>
 
                 <!-- Wake Lock Toggle Indicator -->
-                <button id="wakelock-btn" onclick="toggleWakeLockManual()" title="Bildschirm-Standby verhindern (Wake-Lock)" class="px-2.5 py-1.5 rounded-lg bg-tactical-800 border border-slate-700 hover:border-slate-500 flex items-center space-x-1.5 text-xs transition-colors">
-                    <i data-lucide="smartphone" id="wakelock-icon" class="w-4 h-4 text-slate-400"></i>
+                <button type="button" id="wakelock-btn" onclick="toggleWakeLockManual()" title="Bildschirm-Standby verhindern (Wake-Lock)" class="px-2.5 py-1.5 rounded-lg bg-tactical-800 border border-slate-700 hover:border-slate-500 flex items-center space-x-1.5 text-xs transition-colors">
+                    <span id="wakelock-icon-wrap" class="inline-flex text-slate-400"><i data-lucide="smartphone" class="w-4 h-4"></i></span>
                     <span id="wakelock-text" class="hidden lg:inline text-slate-400">Wake-Lock</span>
                 </button>
 
@@ -191,6 +191,7 @@
                             <span id="dash-readiness-score" class="text-2xl font-black text-emerald-400">0%</span>
                         </div>
                         <span id="dash-readiness-rank" class="text-[11px] text-amber-400/90 font-semibold block mt-0.5">P1 Basis</span>
+                        <span id="dash-logs-count" class="text-[10px] text-slate-500 block mt-0.5">0 / 30 Einheiten geloggt</span>
                     </div>
                 </div>
             </div>
@@ -207,6 +208,54 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-3 pt-2" id="roadmap-phases-container">
                     <!-- Phases generated dynamically by JS -->
+                </div>
+            </div>
+
+            <!-- Visuelles Wochen-Barometer -->
+            <div class="bg-tactical-900 border border-tactical-700 rounded-2xl p-5 md:p-6 shadow-md space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-bold text-slate-100 flex items-center gap-2 text-lg">
+                            <i data-lucide="activity" class="w-5 h-5 text-emerald-400"></i>
+                            Wochen-Barometer
+                            <span id="barometer-week-label" class="text-xs font-mono text-slate-400 font-normal">(KW --)</span>
+                        </h3>
+                        <p id="barometer-status-text" class="text-xs text-slate-400">Absolvierte vs. geplante Einheiten dieser Woche.</p>
+                    </div>
+                    <div class="flex items-center gap-2 self-start sm:self-auto">
+                        <span id="barometer-count-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30">0 / 4 Einheiten</span>
+                    </div>
+                </div>
+
+                <!-- Barometer Progress Bar -->
+                <div class="space-y-1.5">
+                    <div class="w-full bg-tactical-950 rounded-full h-3.5 overflow-hidden border border-slate-800">
+                        <div id="barometer-progress-bar" class="bg-gradient-to-r from-amber-500 to-emerald-400 h-full w-0 transition-all duration-500 rounded-full"></div>
+                    </div>
+                </div>
+
+                <!-- 7-Day Visual Strip (Mo - So) -->
+                <div id="barometer-days-strip" class="grid grid-cols-7 gap-1.5 sm:gap-2">
+                    <!-- Rendered dynamically by JS -->
+                </div>
+
+                <!-- Quick Log & Undo Footer -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80 text-xs">
+                    <div class="flex items-center gap-3 text-[11px] text-slate-400">
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Absolviert</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> Geplant</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-700 inline-block"></span> Ruhetag</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="btn-undo-log" onclick="undoLastWorkoutLog()" class="hidden px-2.5 py-1.5 rounded-lg bg-tactical-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-medium transition-colors flex items-center gap-1">
+                            <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+                            <span>Letzte rückgängig</span>
+                        </button>
+                        <button type="button" onclick="quickLogTodayWorkout()" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold transition-colors flex items-center gap-1.5">
+                            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                            <span>Einheit heute loggen</span>
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -237,14 +286,56 @@
 
                 <!-- IKMF Examiner Readiness Checklist -->
                 <div class="bg-tactical-900 border border-tactical-700 rounded-2xl p-5 shadow-md space-y-4">
-                    <h3 class="font-bold text-slate-100 flex items-center gap-2">
-                        <i data-lucide="clipboard-check" class="w-5 h-5 text-emerald-400"></i>
-                        IKMF Prüfer-Checkliste (Self-Assessment)
-                    </h3>
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="font-bold text-slate-100 flex items-center gap-2">
+                            <i data-lucide="clipboard-check" class="w-5 h-5 text-emerald-400"></i>
+                            IKMF Prüfer-Checkliste (Self-Assessment)
+                        </h3>
+                        <span id="checklist-progress-badge" class="text-xs font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 shrink-0">0 / 4</span>
+                    </div>
                     <div class="space-y-2.5 text-xs sm:text-sm" id="examiner-checklist">
                         <!-- Checklist items rendered by JS -->
                     </div>
                 </div>
+            </div>
+
+            <!-- 15-Minuten Spontan-Trainer -->
+            <div class="bg-tactical-900 border border-tactical-700 rounded-2xl p-5 md:p-6 shadow-md space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <div class="inline-flex items-center space-x-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-full border border-amber-500/20 mb-1.5">
+                            <i data-lucide="shuffle" class="w-3 h-3"></i>
+                            <span>Zufalls-Generator · 5 × 3 Min</span>
+                        </div>
+                        <h3 class="font-bold text-slate-100 text-lg flex items-center gap-2">
+                            15-Minuten Spontan-Trainer
+                        </h3>
+                        <p class="text-xs text-slate-400">Wenig Zeit? Generiere sofort 5 gezielte Runden aus dem IKMF P1/P2-Lehrplan und starte direkt im Timer.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="spontan-mode-filter" onchange="generateSpontanPlan()" aria-label="Fokus für Spontan-Trainer" class="bg-tactical-950 text-slate-200 border border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:border-amber-500">
+                            <option value="weak">Fokus: Schwachstellen</option>
+                            <option value="all">Alle P1 & P2 Techniken</option>
+                            <option value="p2">Nur P2 Prüfungsstoff</option>
+                            <option value="solo">Solo-Training (ohne Partner)</option>
+                        </select>
+                        <button type="button" onclick="generateSpontanPlan()" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="dices" class="w-4 h-4 text-amber-400"></i>
+                            <span>Neu würfeln</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Generated 5 Rounds List -->
+                <div id="spontan-plan-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                    <!-- 5 generated rounds rendered by JS -->
+                </div>
+
+                <button type="button" onclick="startSpontanPlanInTimer()" class="w-full bg-amber-500 hover:bg-amber-600 text-tactical-950 font-bold py-3 px-4 rounded-xl flex items-center justify-center space-x-2 shadow-lg shadow-amber-500/20 transition-all text-sm">
+                    <i data-lucide="zap" class="w-4 h-4 fill-current"></i>
+                    <span>Diesen 15-Min Spontan-Plan im Timer starten</span>
+                </button>
             </div>
         </section>
 
@@ -277,45 +368,58 @@
                 <!-- Preset Templates Selection -->
                 <div class="space-y-3">
                     <label class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Trainingstemplate / Intervallmodus</label>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="timer-presets-grid">
-                        <button onclick="selectTimerPreset('technik')" id="preset-technik" class="timer-preset-btn p-3 rounded-xl border border-amber-500 bg-amber-500/10 text-amber-400 text-left text-xs font-bold transition-all">
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="timer-presets-grid">
+                        <button type="button" onclick="selectTimerPreset('technik')" id="preset-technik" class="timer-preset-btn p-3 rounded-xl border border-amber-500 bg-amber-500/10 text-amber-400 text-left text-xs font-bold transition-all">
                             Technik & Biomechanik
                         </button>
-                        <button onclick="selectTimerPreset('kombis')" id="preset-kombis" class="timer-preset-btn p-3 rounded-xl border border-slate-700 bg-tactical-800 text-slate-300 text-left text-xs font-bold hover:border-slate-500 transition-all">
+                        <button type="button" onclick="selectTimerPreset('kombis')" id="preset-kombis" class="timer-preset-btn p-3 rounded-xl border border-slate-700 bg-tactical-800 text-slate-300 text-left text-xs font-bold hover:border-slate-500 transition-all">
                             Kombis & Flow
                         </button>
-                        <button onclick="selectTimerPreset('stress')" id="preset-stress" class="timer-preset-btn p-3 rounded-xl border border-slate-700 bg-tactical-800 text-slate-300 text-left text-xs font-bold hover:border-slate-500 transition-all">
+                        <button type="button" onclick="selectTimerPreset('stress')" id="preset-stress" class="timer-preset-btn p-3 rounded-xl border border-slate-700 bg-tactical-800 text-slate-300 text-left text-xs font-bold hover:border-slate-500 transition-all">
                             Stress & Kondition
                         </button>
-                        <button onclick="selectTimerPreset('express')" id="preset-express" class="timer-preset-btn p-3 rounded-xl border border-slate-700 bg-tactical-800 text-slate-300 text-left text-xs font-bold hover:border-slate-500 transition-all">
+                        <button type="button" onclick="selectTimerPreset('express')" id="preset-express" class="timer-preset-btn p-3 rounded-xl border border-slate-700 bg-tactical-800 text-slate-300 text-left text-xs font-bold hover:border-slate-500 transition-all">
                             10-Min Express
+                        </button>
+                        <button type="button" onclick="selectTimerPreset('spontan')" id="preset-spontan" class="timer-preset-btn p-3 rounded-xl border border-slate-700 bg-tactical-800 text-slate-300 text-left text-xs font-bold hover:border-slate-500 transition-all col-span-2 sm:col-span-1">
+                            15-Min Spontan
                         </button>
                     </div>
                 </div>
 
                 <!-- Custom Duration & Audio Settings -->
                 <div class="flex flex-wrap items-center justify-between gap-4 bg-tactical-950 p-4 rounded-xl border border-slate-800">
-                    <div class="flex items-center space-x-3">
-                        <label for="timer-total-mins" class="text-xs font-medium text-slate-300">Gesamtdauer:</label>
-                        <select id="timer-total-mins" onchange="onTimerDurationChange()" class="bg-tactical-800 text-amber-400 font-bold border border-slate-700 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-amber-500">
-                            <option value="10">10 Minuten</option>
-                            <option value="15">15 Minuten</option>
-                            <option value="20">20 Minuten</option>
-                            <option value="30" selected>30 Minuten</option>
-                            <option value="45">45 Minuten</option>
-                            <option value="60">60 Minuten</option>
-                        </select>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="flex items-center space-x-2">
+                            <label for="timer-total-mins" class="text-xs font-medium text-slate-300">Gesamtdauer:</label>
+                            <select id="timer-total-mins" onchange="onTimerDurationChange()" class="bg-tactical-800 text-amber-400 font-bold border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-amber-500">
+                                <option value="10">10 Minuten</option>
+                                <option value="15">15 Minuten</option>
+                                <option value="20">20 Minuten</option>
+                                <option value="30" selected>30 Minuten</option>
+                                <option value="45">45 Minuten</option>
+                                <option value="60">60 Minuten</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <label for="timer-round-secs" class="text-xs font-medium text-slate-300">Runde:</label>
+                            <select id="timer-round-secs" onchange="onTimerRoundLengthChange()" class="bg-tactical-800 text-amber-400 font-bold border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-amber-500">
+                                <option value="120">2 Min</option>
+                                <option value="180" selected>3 Min</option>
+                                <option value="300">5 Min</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div class="flex items-center space-x-4">
-                        <button id="btn-timer-mute" onclick="toggleTimerMute()" class="flex items-center space-x-1.5 text-xs text-slate-300 hover:text-white transition-colors">
-                            <i data-lucide="volume-2" id="icon-timer-mute" class="w-4 h-4 text-emerald-400"></i>
+                        <button type="button" id="btn-timer-mute" onclick="toggleTimerMute()" class="flex items-center space-x-1.5 text-xs text-slate-300 hover:text-white transition-colors">
+                            <span id="icon-timer-mute-wrap" class="inline-flex text-emerald-400"><i data-lucide="volume-2" class="w-4 h-4"></i></span>
                             <span id="text-timer-mute">Ton an</span>
                         </button>
                         <span class="text-slate-700">|</span>
                         <div class="flex items-center space-x-1.5 text-xs text-slate-400">
                             <i data-lucide="shield" class="w-4 h-4 text-amber-500"></i>
-                            <span id="timer-wakelock-status">Wake-Lock aktiv</span>
+                            <span id="timer-wakelock-status">Wake-Lock aus</span>
                         </div>
                     </div>
                 </div>
@@ -341,7 +445,7 @@
                     <!-- Dynamic Tactical Exercise Cues -->
                     <div class="pt-2 space-y-1 text-center">
                         <h4 id="timer-exercise-title" class="text-lg font-bold text-white">Technik-Fokus</h4>
-                        <p id="timer-exercise-cue" class="text-xs sm:text-sm text-slate-400 italic">IKMF Cue: Huftedrehung & simultane Handfeuer-Abwehr beachten.</p>
+                        <p id="timer-exercise-cue" class="text-xs sm:text-sm text-slate-400 italic">Tipp: Langsam & sauber beginnen, dann Tempo steigern.</p>
                     </div>
                 </div>
 
@@ -378,7 +482,7 @@
                             <i data-lucide="book-open" class="w-5 h-5 text-amber-500"></i>
                             IKMF P1 & P2 Technik-Katalog
                         </h2>
-                        <p class="text-xs text-slate-400">Systematisches Curriculum mit Biomechanik-Cues, YouTube-Demonstrationen & Status-Tracker.</p>
+                        <p class="text-xs text-slate-400">Nach offiziellem IKMF-Lehrplan P1–P2 (2026), mit PDF-Codes & Status-Tracker. Die Hinweise sind keine offiziellen Angaben – trag Trainer-Feedback in die Notizen ein.</p>
                     </div>
 
                     <button onclick="openAddTechniqueModal()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-tactical-950 font-bold text-xs flex items-center gap-1.5 transition-all shadow-md self-start md:self-auto">
@@ -387,22 +491,34 @@
                     </button>
                 </div>
 
-                <!-- Search Bar & Category Filter Bar -->
+                <!-- Search Bar & Category/Status Filter Bar -->
                 <div class="flex flex-col sm:flex-row gap-3">
                     <div class="relative flex-grow">
-                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
-                        <input type="text" id="catalog-search" oninput="renderTechniqueCatalog()" placeholder="Technik suchen (z.B. Inside Defense, Choke...)" class="w-full bg-tactical-950 text-slate-200 border border-slate-700 rounded-xl pl-9 pr-4 py-2 text-xs focus:outline-none focus:border-amber-500">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                        <input type="text" id="catalog-search" oninput="debouncedRenderCatalog()" placeholder="Technik, Code oder Notiz suchen (z.B. Inside Defense, P2H...)" class="w-full bg-tactical-950 text-slate-200 border border-slate-700 rounded-xl pl-9 pr-4 py-2 text-xs focus:outline-none focus:border-amber-500">
                     </div>
 
-                    <select id="catalog-category-filter" onchange="renderTechniqueCatalog()" class="bg-tactical-950 text-slate-300 border border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-amber-500">
+                    <select id="catalog-category-filter" onchange="renderTechniqueCatalog()" aria-label="Kategorie filtern" class="bg-tactical-950 text-slate-300 border border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-amber-500">
                         <option value="all">Alle Kategorien</option>
-                        <option value="p1">P1 Basis-Techniken</option>
-                        <option value="striking">P2 Striking & Kicks</option>
-                        <option value="defense">P2 Abwehr (Stand)</option>
-                        <option value="grappling">P2 Würgen & Boden</option>
-                        <option value="weapon">P2 Stock & Taktik</option>
+                        <option value="p1">P1 (alle)</option>
+                        <option value="striking">P2 Schläge & Tritte</option>
+                        <option value="defense">P2 Abwehr gegen Schläge & Tritte</option>
+                        <option value="knife">P2 Messer-Bedrohung</option>
+                        <option value="release">P2 Befreiungen & Boden</option>
+                        <option value="tactics">P2 Fallen, Stock & Taktik</option>
+                        <option value="extra">Extras (nicht im P1/P2-Lehrplan)</option>
+                    </select>
+
+                    <select id="catalog-status-filter" onchange="renderTechniqueCatalog()" aria-label="Status filtern" class="bg-tactical-950 text-slate-300 border border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-amber-500">
+                        <option value="all">Alle Status</option>
+                        <option value="0">Nicht geübt</option>
+                        <option value="1">In Arbeit</option>
+                        <option value="2">Prüfungssicher</option>
                     </select>
                 </div>
+
+                <!-- Filter Summary Bar -->
+                <div id="catalog-summary" class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400"></div>
 
                 <!-- Techniques Grid Container -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2" id="catalog-cards-container">
@@ -429,7 +545,8 @@
                         <label class="font-medium text-slate-300 block mb-1">Zufalls-Intervall:</label>
                         <select id="drill-interval-setting" class="w-full bg-tactical-800 text-amber-400 font-bold border border-slate-700 rounded-lg p-2 focus:outline-none">
                             <option value="3-6">Schnell (3 – 6 Sek)</option>
-                            <option value="5-10" selected>Standard (5 – 10 Sek)</option>
+                            <option value="3-7" selected>Taktisch (3 – 7 Sek)</option>
+                            <option value="5-10">Standard (5 – 10 Sek)</option>
                             <option value="8-14">Erholt (8 – 14 Sek)</option>
                         </select>
                     </div>
@@ -439,29 +556,40 @@
                         <select id="drill-category-setting" class="w-full bg-tactical-800 text-amber-400 font-bold border border-slate-700 rounded-lg p-2 focus:outline-none">
                             <option value="all">Alle P1 & P2 Angriffe</option>
                             <option value="strikes">Nur Schläge / Tritte</option>
-                            <option value="chokes">Nur Würgen / Griffe</option>
-                            <option value="ground">Nur Boden / Wand</option>
-                            <option value="stick">Stock / 360-Grad</option>
+                            <option value="chokes">Nur Würgen / Headlocks</option>
+                            <option value="ground">Nur Boden</option>
+                            <option value="knife">Nur Messer</option>
                         </select>
                     </div>
                 </div>
 
                 <!-- Visual Cue Box -->
-                <div class="bg-tactical-950 border-2 border-red-500/30 rounded-2xl p-8 text-center min-h-[180px] flex flex-col items-center justify-center space-y-3 relative">
-                    <div id="drill-status-text" class="text-xs font-bold tracking-widest text-slate-500 uppercase">Drill Bereit</div>
+                <div class="bg-tactical-950 border-2 border-red-500/30 rounded-2xl p-8 text-center min-h-[190px] flex flex-col items-center justify-center space-y-3 relative">
+                    <div class="absolute top-3 left-4 right-4 flex items-center justify-between text-[11px] text-slate-400">
+                        <span id="drill-call-counter" class="font-mono bg-tactical-900 border border-slate-800 px-2 py-0.5 rounded">Aufrufe: 0</span>
+                        <button type="button" id="btn-drill-mute" onclick="toggleDrillMute()" class="flex items-center space-x-1.5 text-slate-300 hover:text-white transition-colors">
+                            <span id="icon-drill-mute-wrap" class="inline-flex text-emerald-400"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i></span>
+                            <span id="text-drill-mute">Audio an</span>
+                        </button>
+                    </div>
+                    <div id="drill-status-text" class="text-xs font-bold tracking-widest text-slate-500 uppercase pt-4">Drill Bereit</div>
                     <div id="drill-attack-display" class="text-2xl sm:text-3xl font-black text-amber-400">---</div>
                     <div id="drill-cue-display" class="text-xs text-slate-400 italic max-w-sm">Starte den Drill, schliesse die Augen und horche auf das Signal!</div>
                 </div>
 
                 <!-- Control Buttons -->
-                <div class="grid grid-cols-2 gap-4">
-                    <button id="btn-drill-start" onclick="startStressDrill()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 rounded-xl flex items-center justify-center space-x-2 shadow-lg shadow-red-600/20 transition-all">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <button type="button" id="btn-drill-start" onclick="startStressDrill()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 rounded-xl flex items-center justify-center space-x-2 shadow-lg shadow-red-600/20 transition-all">
                         <i data-lucide="play" class="w-5 h-5 fill-current"></i>
                         <span>Drill Starten</span>
                     </button>
-                    <button id="btn-drill-stop" onclick="stopStressDrill()" disabled class="bg-tactical-800 opacity-50 border border-slate-700 text-slate-300 font-bold py-3.5 rounded-xl flex items-center justify-center space-x-2 transition-all">
+                    <button type="button" id="btn-drill-stop" onclick="stopStressDrill()" disabled class="bg-tactical-800 opacity-50 border border-slate-700 text-slate-300 font-bold py-3.5 rounded-xl flex items-center justify-center space-x-2 transition-all">
                         <i data-lucide="square" class="w-5 h-5"></i>
                         <span>Stopp</span>
+                    </button>
+                    <button type="button" onclick="triggerSingleStressAttack()" class="bg-tactical-800 hover:bg-slate-700 border border-slate-700 text-amber-400 font-bold py-3.5 rounded-xl flex items-center justify-center space-x-2 transition-all">
+                        <i data-lucide="volume-2" class="w-5 h-5"></i>
+                        <span>1× testen</span>
                     </button>
                 </div>
             </div>
@@ -470,9 +598,9 @@
     </main>
 
     <!-- BACKUP & SYNC MODAL -->
-    <div id="backup-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div id="backup-modal" role="dialog" aria-modal="true" aria-labelledby="backup-modal-title" onclick="if (event.target === this) closeBackupModal()" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-tactical-900 border border-tactical-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5 relative">
-            <button onclick="closeBackupModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+            <button type="button" aria-label="Schliessen" onclick="closeBackupModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
 
@@ -481,7 +609,7 @@
                     <i data-lucide="database" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <h3 class="text-lg font-bold text-white">Backup & Geräte-Sync</h3>
+                    <h3 id="backup-modal-title" class="text-lg font-bold text-white">Backup & Geräte-Sync</h3>
                     <p class="text-xs text-slate-400">Sichere deinen Trainingsfortschritt oder übertrage ihn aufs Handy.</p>
                 </div>
             </div>
@@ -534,17 +662,17 @@
     </div>
 
     <!-- ADD CUSTOM TECHNIQUE MODAL -->
-    <div id="tech-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div id="tech-modal" role="dialog" aria-modal="true" aria-labelledby="tech-modal-title" onclick="if (event.target === this) closeAddTechniqueModal()" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-tactical-900 border border-tactical-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 relative">
-            <button onclick="closeAddTechniqueModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+            <button type="button" aria-label="Schliessen" onclick="closeAddTechniqueModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
-            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <h3 id="tech-modal-title" class="text-lg font-bold text-white flex items-center gap-2">
                 <i data-lucide="plus-circle" class="w-5 h-5 text-amber-500"></i>
                 Eigene Technik hinzufügen
             </h3>
 
-            <form onsubmit="handleSaveCustomTechnique(event)" class="space-y-3 text-xs">
+            <form id="custom-tech-form" onsubmit="handleSaveCustomTechnique(event)" class="space-y-3 text-xs">
                 <div>
                     <label class="text-slate-300 font-medium block mb-1">Technik Name (DE & EN)</label>
                     <input type="text" id="custom-tech-name" required placeholder="z.B. Hammerfist diagonal (Hammerfaust)" class="w-full bg-tactical-950 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-amber-500">
@@ -561,10 +689,11 @@
                     <div>
                         <label class="text-slate-300 font-medium block mb-1">Kategorie</label>
                         <select id="custom-tech-category" class="w-full bg-tactical-950 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none">
-                            <option value="striking">Striking & Kicks</option>
-                            <option value="defense">Abwehr (Stand)</option>
-                            <option value="grappling">Würgen & Boden</option>
-                            <option value="weapon">Stock & Taktik</option>
+                            <option value="striking">Schläge & Tritte</option>
+                            <option value="defense">Abwehr gegen Schläge & Tritte</option>
+                            <option value="knife">Messer-Bedrohung</option>
+                            <option value="release">Befreiungen & Boden</option>
+                            <option value="tactics">Fallen, Stock & Taktik</option>
                         </select>
                     </div>
                 </div>
@@ -575,7 +704,7 @@
                 </div>
 
                 <div>
-                    <label class="text-slate-300 font-medium block mb-1">YouTube Link (Optional)</label>
+                    <label class="text-slate-300 font-medium block mb-1">Video-Link (optional)</label>
                     <input type="url" id="custom-tech-yt" placeholder="https://www.youtube.com/watch?v=..." class="w-full bg-tactical-950 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-amber-500">
                 </div>
 
@@ -585,6 +714,72 @@
             </form>
         </div>
     </div>
+
+    <!-- ADD VIDEO TO TECHNIQUE MODAL -->
+    <div id="video-modal" role="dialog" aria-modal="true" aria-labelledby="video-modal-title" onclick="if (event.target === this) closeVideoModal()" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-tactical-900 border border-tactical-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 relative">
+            <button type="button" aria-label="Schliessen" onclick="closeVideoModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div>
+                <h3 id="video-modal-title" class="text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="video" class="w-5 h-5 text-amber-500"></i>
+                    Video hinzufügen
+                </h3>
+                <p id="video-modal-tech" class="text-xs text-slate-400 mt-1"></p>
+            </div>
+
+            <form onsubmit="handleSaveTechniqueVideo(event)" class="space-y-3 text-xs">
+                <input type="hidden" id="video-tech-id">
+                <div>
+                    <label class="text-slate-300 font-medium block mb-1">Video-Link</label>
+                    <input type="url" id="video-url" required placeholder="https://www.youtube.com/watch?v=..." class="w-full bg-tactical-950 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-amber-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-slate-300 font-medium block mb-1">Startzeit (optional)</label>
+                        <input type="text" id="video-start" placeholder="z.B. 2:15" pattern="^\s*(\d+:)?\d{1,2}(:\d{2})?\s*$" class="w-full bg-tactical-950 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="text-slate-300 font-medium block mb-1">Bezeichnung (optional)</label>
+                        <input type="text" id="video-label" placeholder="z.B. Trainer-Video" class="w-full bg-tactical-950 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-500">Zeigt ein Video mehrere Techniken, gib die Startzeit der passenden Stelle an. Bei YouTube springt der Link direkt dorthin.</p>
+                <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-tactical-950 font-bold text-sm py-3 rounded-xl transition-all shadow-md">
+                    Video speichern
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- FOKUS-VIDEO PLAYER MODAL -->
+    <div id="video-player-modal" role="dialog" aria-modal="true" aria-labelledby="video-player-title" onclick="if (event.target === this) closeVideoPlayerModal()" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-tactical-900 border border-tactical-700 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl">
+            <div class="flex items-start justify-between gap-3 px-5 py-3.5 border-b border-slate-800">
+                <div class="min-w-0">
+                    <h3 id="video-player-title" class="text-sm sm:text-base font-bold text-white truncate">Fokus-Video</h3>
+                    <p id="video-player-subtitle" class="text-xs text-amber-400 truncate mt-0.5"></p>
+                </div>
+                <button type="button" aria-label="Video schliessen" onclick="closeVideoPlayerModal()" class="text-slate-400 hover:text-white p-1 shrink-0">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="aspect-video bg-black">
+                <iframe id="video-player-iframe" class="w-full h-full" src="" title="Fokus-Video Player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div class="px-5 py-3 bg-tactical-950 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                <span id="video-player-time-info">YouTube-Wiedergabe</span>
+                <a id="video-player-external" href="#" target="_blank" rel="noopener noreferrer" class="text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1">
+                    <span>Auf YouTube öffnen</span>
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- NON-BLOCKING TOAST NOTIFICATIONS -->
+    <div id="toast-container" aria-live="polite" class="fixed top-20 right-4 z-[60] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
     <!-- BOTTOM MOBILE NAVIGATION BAR -->
     <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-tactical-900 border-t border-slate-800 z-40 safe-area-bottom">
@@ -619,43 +814,149 @@
         ---------------------------------------------------- */
         const STORAGE_KEY = 'ikmf_p2_coach_app_state_v2';
 
-        // Pre-defined IKMF P1 & P2 Curriculum Dataset (24+ Verified Techniques)
+        // IKMF Curriculum P1 & P2 – nach offiziellem Lehrplan "IKMF Krav Maga P1-P5.pdf" (© IKMF 2026, Avi Moyal)
+        // code = Code aus dem PDF. name_en = Wortlaut aus dem PDF. Hinweise (cues) sind KEINE offiziellen Angaben.
         const DEFAULT_TECHNIQUES = [
-            // P1 BASIS
-            { id: 'p1_stance', level: 'P1', category: 'p1', name_de: 'Fighting Stance & Footwork (Star Drill)', name_en: 'Fighting Stance & Footwork', desc: 'Grundlegende Kampfstellung, Ellbogen schützen Rippen, Kinn gesenkt. Bewegung in alle 4 Richtungen.', cues: ['Stabilen Schwerpunkt halten', 'Niemals Beine kreuzen'], youtube: 'https://www.youtube.com/watch?v=U00AL9JWszI', status: 2, notes: '' },
-            { id: 'p1_punches', level: 'P1', category: 'p1', name_de: 'Gerade Schläge (Links/Rechts)', name_en: 'Straight Punches (Left/Right)', desc: 'Explosiver Stoß aus Hüft- und Schulterrotation. Rückzug auf kürzestem Weg zur Deckung.', cues: ['Fausftflache im Treffmoment eindrehen', 'Deckung an der Wange halten'], youtube: 'https://www.youtube.com/watch?v=R41ZHKb7nqA', status: 2, notes: '' },
-            { id: 'p1_palm_elbow', level: 'P1', category: 'p1', name_de: 'Handballenstöße & Ellbogen (1–7)', name_en: 'Palm Heel & Elbow Strikes', desc: 'Verheerende Nahkampf-Stöße. Handballen schützt Finger; Ellbogen nutzen Körpergewicht.', cues: ['Körperschwerpunkt absenken', 'Maximale Rotation'], youtube: 'https://www.youtube.com/watch?v=rvCFTuPOSUU', status: 2, notes: '' },
-            { id: 'p1_kicks', level: 'P1', category: 'p1', name_de: 'Vorwärts-Tritte (Genitalien/Push)', name_en: 'Front Kick (Groin/Push)', desc: 'Schnapptritt zum Genitalbereich oder Vorwärts-Schubtritt zur Hüfte.', cues: ['Knie zuerst hochziehen', 'Mit Spann oder Ballen treffen'], youtube: 'https://www.youtube.com/watch?v=R41ZHKb7nqA', status: 2, notes: '' },
-            { id: 'p1_360_outside', level: 'P1', category: 'p1', name_de: '360-Grad Außenabwehr', name_en: '360 Degree Defense', desc: 'Abwehr gegen kreisförmige Angriffe mit Messer oder Faust. Unterarm wie ein Schild im 90°-Winkel.', cues: ['Simultaner Konterschlag', 'Aggressiv nach vorne gehen'], youtube: 'https://www.youtube.com/watch?v=AQqzE72jQN4', status: 2, notes: '' },
-            { id: 'p1_choke_pluck', level: 'P1', category: 'p1', name_de: 'Würge-Abwehr Stand (Plucking)', name_en: 'Choke Release Standing (Plucking)', desc: 'Hakenförmiges Wegreißen der Daumen des Angreifers mit simultanem Kontertritt.', cues: ['Explosives Zupfen (Hooks)', 'Direkter Gegenangriff'], youtube: 'https://www.youtube.com/watch?v=AQqzE72jQN4', status: 2, notes: '' },
-            { id: 'p1_fall_getup', level: 'P1', category: 'p1', name_de: 'Sturzabrollung & Taktisches Aufstehen', name_en: 'Fall Breaks & Tactical Get-Up', desc: 'Sicheres Abfangen von Stürzen nach hinten/seite. Aufstehen mit Blick zum Gegner und Deckung.', cues: ['Kinn auf die Brust', 'Bein schützt den Abstand'], youtube: 'https://www.youtube.com/watch?v=nRTVJNwpHGM', status: 2, notes: '' },
+            // ---------- P1 ----------
+            { id: 'p1_stance', code: 'P1C', level: 'P1', category: 'p1', name_de: 'Stellungen & Bewegung', name_en: 'Stances and movements: passive & semi passive stance, fighting (outlet) stance, moving to different directions', desc: 'Passive und halb-passive Stellung, Kampfstellung, Bewegung in verschiedene Richtungen.', cues: ['Stabilen Schwerpunkt halten', 'Niemals Beine kreuzen'], youtube: '', status: 0, notes: '' },
+            { id: 'p1_punches', code: 'P1D', level: 'P1', category: 'p1', name_de: 'Gerade Schläge & Handballenstoss', name_en: 'Straight punches: palm-heel strike, straight left punch, straight right punch', desc: 'Handballenstoss, gerader Schlag links und rechts (mit Faust).', cues: ['Faust im Treffmoment eindrehen', 'Deckung an der Wange halten'], youtube: '', status: 0, notes: '' },
+            { id: 'p1_palm_elbow', code: 'P1E', level: 'P1', category: 'p1', name_de: 'Ellbogenschläge horizontal', name_en: 'Elbow strikes – horizontal: inward, sideways, backward', desc: 'Horizontale Ellbogenschläge nach innen, zur Seite und nach hinten.', cues: ['Körperschwerpunkt absenken', 'Maximale Rotation'], youtube: '', status: 0, notes: '' },
+            { id: 'p2_hammerfists', code: 'P1F', level: 'P1', category: 'p1', name_de: 'Hammerfäuste', name_en: 'Hammer punches: horizontal (sideways, backward), vertical (forward, downward, backward and up)', desc: 'Horizontal: zur Seite, nach hinten. Vertikal: nach vorne, nach unten, nach hinten und oben.', cues: ['Ganzkörpereinsatz über die Hüfte', 'Blick zum Ziel vor dem Schlag'], youtube: '', status: 0, notes: '' },
+            { id: 'p1_kicks', code: 'P1G1–G2', level: 'P1', category: 'p1', name_de: 'Knie & Front Kick', name_en: 'Kicks: knee kick – straight up, regular front kick', desc: 'Kniestoss gerade nach oben, normaler Vorwärtstritt.', cues: ['Knie zuerst hochziehen'], youtube: '', status: 0, notes: '' },
+            { id: 'p2_side_kick', code: 'P1G3', level: 'P1', category: 'p1', name_de: 'Seitwärtstritt (Side Kick)', name_en: 'Kicks: side kick', desc: 'Tritt zur Seite.', cues: ['Knie dicht am Körper vorbeiführen', 'Ferse drückt durch'], youtube: '', status: 0, notes: '' },
+            { id: 'p1_combos', code: 'P1H', level: 'P1', category: 'p1', name_de: 'Kombinationen in alle Richtungen', name_en: 'Combinations of attacks (using P1 techniques): attacks to all directions', desc: 'Angriffskombinationen mit P1-Techniken in alle Richtungen.', cues: [], youtube: '', status: 0, notes: '' },
+            { id: 'p1_360_outside', code: 'P1I', level: 'P1', category: 'p1', name_de: '360°-Aussenabwehr (Daumen innen)', name_en: 'Outside defenses "360" short distance thumb in: vs. circular attacks (with or without a knife) from the front and counterattack', desc: 'Abwehr gegen kreisförmige Angriffe (mit oder ohne Messer) von vorne, mit Konterangriff.', cues: ['Simultaner Konterschlag', 'Aggressiv nach vorne gehen'], youtube: '', status: 0, notes: '' },
+            { id: 'p1_inside', code: 'P1J', level: 'P1', category: 'p1', name_de: 'Inside Defense gegen gerade Schläge', name_en: 'Inside defenses vs. straight punches (at a rhythm of one and a half beats): inside defense & counterattack (from semi-passive stance)', desc: 'Innenabwehr mit Konter im Rhythmus «eineinhalb Schläge», aus der halb-passiven Stellung.', cues: [], youtube: '', status: 0, notes: '' },
+            { id: 'p1_prevention', code: 'P1K', level: 'P1', category: 'p1', name_de: 'Prävention', name_en: 'Prevention: preventing attack by kicking; by punching or inside defense; "educational stop" (palm); preventing side head lock by sliding backwards', desc: 'Angriff verhindern durch Tritt, durch Schlag oder Inside Defense, «Educational Stop» mit der Handfläche, seitlichen Headlock durch Zurückgleiten verhindern.', cues: [], youtube: '', status: 0, notes: '' },
+            { id: 'p1_choke_pluck', code: 'P1L', level: 'P1', category: 'p1', name_de: 'Würge-Befreiung (Plucking)', name_en: 'Release from chokes – plucking types: from the front, from the side, from behind', desc: 'Befreiung aus Würgegriffen von vorne, von der Seite und von hinten.', cues: ['Explosives Zupfen (Hooks)', 'Direkter Gegenangriff'], youtube: '', status: 0, notes: '' },
+            { id: 'p2_headlock_stand', code: 'P1M', level: 'P1', category: 'p1', name_de: 'Befreiung aus seitlichem Headlock', name_en: 'Release from head lock: release from side head lock', desc: 'Befreiung aus dem seitlichen Schwitzkasten.', cues: [], youtube: '', status: 0, notes: '' },
+            { id: 'p1_fall_getup', code: 'P1N', level: 'P1', category: 'p1', name_de: 'Aufstehen vom Boden', name_en: 'Getting up from the ground: forward, backwards, turn to sprint position', desc: 'Aufstehen nach vorne, nach hinten, Drehen in die Sprint-Position.', cues: ['Bein schützt den Abstand'], youtube: '', status: 0, notes: '' },
+            { id: 'p1_choke_ground_side', code: 'P1O', level: 'P1', category: 'p1', name_de: 'Würge-Befreiung am Boden (von der Seite)', name_en: 'Releases while on the ground: release from a choke from the side', desc: 'Befreiung aus einem Würgegriff von der Seite, am Boden liegend.', cues: [], youtube: '', status: 0, notes: '' },
+            { id: 'p1_breakfall', code: 'P1P', level: 'P1', category: 'p1', name_de: 'Fallschule vorwärts gegen die Wand', name_en: 'Dealing with falls: forward soft break-fall to a wall', desc: 'Weiches Abfangen nach vorne gegen eine Wand.', cues: [], youtube: '', status: 0, notes: '' },
+            { id: 'p1_shield', code: 'P1Q', level: 'P1', category: 'p1', name_de: 'Gegenstände als Schild', name_en: 'Using common objects as weapons for self-defense: shield-type objects', desc: 'Alltagsgegenstände als Schild zur Selbstverteidigung nutzen.', cues: [], youtube: '', status: 0, notes: '' },
+            { id: 'p1_simulation', code: 'P1R', level: 'P1', category: 'p1', name_de: 'Simulation & Taktik', name_en: 'Simulation and tactics: searching and attacking 2 attackers holding a punch pad; zombie game (2 vs. 1): prevention + choke releases', desc: 'Zwei Angreifer mit Pratze suchen und angreifen. «Zombie-Spiel» (2 gegen 1) mit Prävention und Würge-Befreiungen.', cues: [], youtube: '', status: 0, notes: '' },
+            { id: 'p1_fitness', code: 'P1 Fitness', level: 'P1', category: 'p1', name_de: 'Fitness P1', name_en: 'Fitness: sit-ups (touch mat) + push ups (hand release) + squats (over 90 degree)', desc: 'Sit-ups (Matte berühren), Liegestütze (Hände lösen), Kniebeugen (über 90°).', cues: [], youtube: '', status: 0, notes: '' },
 
-            // P2 STRIKING & KICKS
-            { id: 'p2_hammerfists', level: 'P2', category: 'striking', name_de: 'Hammerfäuste (alle Richtungen)', name_en: 'Hammerfists (Side/Back/Down)', desc: 'Wuchtige Schläge mit der Unterseite der Faust. Ausführung nach vorne, seitlich, hinten und unten.', cues: ['Ganzkörpereinsatz über die Hüfte', 'Blick zum Ziel vor dem Schlag'], youtube: 'https://www.youtube.com/watch?v=U00AL9JWszI', status: 1, notes: '' },
-            { id: 'p2_hooks', level: 'P2', category: 'striking', name_de: 'Seitwärtshaken (Hook Punches)', name_en: 'Hook Punches', desc: 'Kreisförmiger Schlag zur Schläfe/Kiefer. Ellbogen auf einer Höhe mit der Faust.', cues: ['Fuß & Hüfte eindrehen', 'Zweite Hand deckt Kinn'], youtube: 'https://www.youtube.com/watch?v=R41ZHKb7nqA', status: 1, notes: '' },
-            { id: 'p2_uppercut', level: 'P2', category: 'striking', name_de: 'Aufwärtshaken (Uppercut)', name_en: 'Uppercut', desc: 'Vertikaler Schlag von unten zum Kinn oder Solarplexus aus gebeugten Knien.', cues: ['Aus den Beinen hochdrücken', 'Kurze, kompakte Bahn'], youtube: 'https://www.youtube.com/watch?v=R41ZHKb7nqA', status: 1, notes: '' },
-            { id: 'p2_roundhouse', level: 'P2', category: 'striking', name_de: 'Roundhouse Kick (Schienbein)', name_en: 'Roundhouse Kick', desc: 'Kreistritt mit dem Schienbein zum Oberschenkel (Low Kick) oder Rippen.', cues: ['Standfuß ausdrehen', 'Hüfte voll eindrehen'], youtube: 'https://www.youtube.com/watch?v=c9iHtuPn1lY', status: 1, notes: '' },
-            { id: 'p2_def_front_kick', level: 'P2', category: 'striking', name_de: 'Defensiver Stopp-Kick', name_en: 'Defensive Front Kick', desc: 'Stopptritt mit der Ferse/Sohle gegen heranrückende Angreifer zur Distanzkontrolle.', cues: ['Oberkörper leicht zurücklehnen', 'Hüfte nach vorne stoßen'], youtube: 'https://www.youtube.com/watch?v=R41ZHKb7nqA', status: 1, notes: '' },
-            { id: 'p2_side_kick', level: 'P2', category: 'striking', name_de: 'Seitwärts-Tritt (Side Kick)', name_en: 'Defensive Side Kick', desc: 'Kraftvoller Kick zur Seite/nach vorne mit der Fersenkante.', cues: ['Knie dicht am Körper vorbeiführen', 'Ferse drückt durch'], youtube: 'https://www.youtube.com/watch?v=c9iHtuPn1lY', status: 1, notes: '' },
+            // ---------- P2 SCHLÄGE & TRITTE ----------
+            { id: 'p2_hooks', code: 'P2A1', level: 'P2', category: 'striking', name_de: 'Haken (Hook Punch)', name_en: 'Circular punches: hook punch', desc: 'Kreisförmiger Schlag.', cues: ['Fuss & Hüfte eindrehen', 'Zweite Hand deckt Kinn'], youtube: '', status: 0, notes: '' },
+            { id: 'p2_uppercut', code: 'P2A2', level: 'P2', category: 'striking', name_de: 'Aufwärtshaken (Uppercut)', name_en: 'Circular punches: uppercut', desc: 'Kreisförmiger Schlag von unten.', cues: ['Aus den Beinen hochdrücken', 'Kurze, kompakte Bahn'], youtube: '', status: 0, notes: '' },
+            { id: 'p2_vertical_elbows', code: 'P2B', level: 'P2', category: 'striking', name_de: 'Ellbogenschläge vertikal', name_en: 'Elbow strikes – vertical: upwards, downwards, to the rear, rear and up', desc: 'Vertikale Ellbogenschläge nach oben, nach unten, nach hinten, nach hinten und oben.', cues: [], youtube: '', status: 0, notes: '' },
+            { id: 'p2_punch_movement', code: 'P2C', level: 'P2', category: 'striking', name_de: 'Schläge mit Bewegung', name_en: 'Punches with directional movement: straight punch in advance, straight punch and retreat', desc: 'Gerader Schlag mit Vorwärtsbewegung und gerader Schlag mit Rückzug. Ausgangsstellung: halb-passiv und Kampfstellung.', cues: [], youtube: '', status: 0, notes: '' },
+            { id: 'p2_stomp_getup', code: 'P2D1', level: 'P2', category: 'striking', name_de: 'Stampftritt beim Aufstehen aus der Guard', name_en: 'Kicks: stomp downward while getting up from guard position (start with two knees still on ground)', desc: 'Stampftritt nach unten beim Aufstehen aus der Guard-Position (Start mit beiden Knien am Boden).', cues: [], youtube: '', status: 0, notes: '' },
+            { id: 'p2_def_front_kick', code: 'P2D2', level: 'P2', category: 'striking', name_de: 'Defensiver Tritt nach vorne', name_en: 'Kicks: defensive kick forward', desc: 'Defensiver Tritt nach vorne.', cues: ['Oberkörper leicht zurücklehnen', 'Hüfte nach vorne stossen'], youtube: '', status: 0, notes: '' },
+            { id: 'p2_roundhouse', code: 'P2D3', level: 'P2', category: 'striking', name_de: 'Roundhouse Kick (horizontal & diagonal)', name_en: 'Kicks: roundhouse kick – horizontal, diagonal', desc: 'Roundhouse Kick horizontal und diagonal.', cues: ['Standfuss ausdrehen', 'Hüfte voll eindrehen'], youtube: '', status: 0, notes: '' },
 
-            // P2 ABWEHR STAND
-            { id: 'p2_inside_simultan', level: 'P2', category: 'defense', name_de: 'Inside Defense mit simultanem Konter', name_en: 'Inside Defense with Simultaneous Counter', desc: 'Abwehr gegen geraden Schlag mit der Handfeuer-Bewegung bei GLEICHZEITIGEM Konterschlag.', cues: ['Abwehrhand und Konterhand treffen synchron', 'Kopf leicht aus der Angriffslinie'], youtube: 'https://www.youtube.com/watch?v=BdDdyjTc6ec', status: 1, notes: '' },
-            { id: 'p2_outside_defense', level: 'P2', category: 'defense', name_de: 'Outside Defense gegen gerade Schläge', name_en: 'Outside Defense vs Straight Punches', desc: 'Umleitende Abwehr nach außen mit dem Unterarm und raschem Konter.', cues: ['Angriff nach außen ablenken', 'Hüfte nach vorne drücken'], youtube: 'https://www.youtube.com/watch?v=MGqkJZERX5g', status: 0, notes: '' },
-            { id: 'p2_inside_forearm', level: 'P2', category: 'defense', name_de: 'Inside Forearm Defense', name_en: 'Inside Forearm Defense', desc: 'Unterarm-Abwehr gegen tiefe oder mittlere gerade Angriffe.', cues: ['Kompakter Schild', 'Sofortige Konterserie anschließen'], youtube: 'https://www.youtube.com/watch?v=suGDYKDB9Sw', status: 0, notes: '' },
+            // ---------- P2 ABWEHR GEGEN SCHLÄGE & TRITTE ----------
+            { id: 'p2_inside_simultan', code: 'P2E1', level: 'P2', category: 'defense', name_de: 'Inside Defense mit simultanem Konter', name_en: 'Inside defense (with palm or forearm) against straight punches: simultaneous counterattack', desc: 'Innenabwehr (Handfläche oder Unterarm) gegen gerade Schläge mit gleichzeitigem Konter.', cues: ['Abwehr und Konter treffen gleichzeitig'], youtube: '', status: 0, notes: '' },
+            { id: 'p2_inside_lean', code: 'P2E2', level: 'P2', category: 'defense', name_de: 'Inside Defense mit Zurücklehnen & diagonal', name_en: 'Inside defense against straight punches: with leaning back and diagonal', desc: 'Innenabwehr mit Zurücklehnen und diagonal.', cues: [], youtube: '', status: 0, notes: '' },
+            { id: 'p2_inside_same_side', code: 'P2E3', level: 'P2', category: 'defense', name_de: 'Inside Defense: vorne links gegen vorne links', name_en: 'Inside defense against straight punches: front left against front left', desc: 'Innenabwehr, wenn beide mit links vorne stehen.', cues: [], youtube: '', status: 0, notes: '' },
+            { id: 'p2_outside_hook', code: 'P2F1', level: 'P2', category: 'defense', name_de: 'Outside Defense gegen Haken', name_en: 'Outside defenses: defense vs. hook punch short distance thumb up', desc: 'Aussenabwehr gegen Haken auf kurze Distanz, Daumen oben. Ausgangsstellung: Kampfstellung.', cues: [], youtube: '', status: 0, notes: '' },
+            { id: 'p2_outside_defense', code: 'P2F2', level: 'P2', category: 'defense', name_de: 'Outside Defense gegen gerade Schläge', name_en: 'Outside defense vs. straight punches (upward and forward with diagonal forearm 4)', desc: 'Aussenabwehr gegen gerade Schläge, nach oben und vorne mit diagonalem Unterarm («4»). Ausgangsstellung: passiv.', cues: [], youtube: '', status: 0, notes: '' },
+            { id: 'p2_stopkick_heel', code: 'P2G1–G2', level: 'P2', category: 'defense', name_de: 'Stopptritt mit der Ferse (nach aussen / innen)', name_en: 'Leg defenses against kicks: stop kick with heel outwards, stop kick with heel inwards', desc: 'Beinabwehr gegen Tritte: Stopptritt mit der Ferse nach aussen und nach innen.', cues: [], youtube: '', status: 0, notes: '' },
+            { id: 'p2_shin_defense', code: 'P2G3–G4', level: 'P2', category: 'defense', name_de: 'Schienbein-Abwehr gegen Tritte', name_en: 'Leg defenses: deflection inside defense with the shin vs. regular kick; blocking defense with shin vs. low roundhouse kick', desc: 'Innenabwehr mit dem Schienbein gegen Front Kick, Block mit dem Schienbein gegen tiefen Roundhouse Kick.', cues: [], youtube: '', status: 0, notes: '' },
 
-            // P2 WÜRGEN & BODEN
-            { id: 'p2_choke_wall', level: 'P2', category: 'grappling', name_de: 'Würge-Abwehr an der Wand', name_en: 'Choke Release vs Wall', desc: 'Befreiung wenn man gegen eine Wand gedrückt wird. Dreh-Schlag-Bewegung mit dem Arm.', cues: ['Arm hoch über die Hand des Angreifers schwingen', 'Körper explosiv drehen'], youtube: 'https://www.youtube.com/watch?v=AQqzE72jQN4', status: 1, notes: '' },
-            { id: 'p2_choke_ground', level: 'P2', category: 'grappling', name_de: 'Würge-Abwehr am Boden (Mount/Guard)', name_en: 'Choke Release on Ground', desc: 'Befreiung aus Würgegriff während Angreifer oben sitzt. Plucking, Brücke (Bridge) und Rollen.', cues: ['Explosiver Beckenhub (Bridge)', 'Arm des Angreifers festklammern'], youtube: 'https://www.youtube.com/watch?v=nRTVJNwpHGM', status: 1, notes: '' },
-            { id: 'p2_headlock_stand', level: 'P2', category: 'grappling', name_de: 'Headlock Befreiung im Stand (Seitlich)', name_en: 'Side Headlock Release Standing', desc: 'Befreiung aus seitlichem Schwitzenkasten. Leisten-Schlag, Hebel über das Gesicht.', cues: ['Kopf aufgerichtet halten', 'Gegner am Kinn/Augen nach hinten ziehen'], youtube: 'https://www.youtube.com/watch?v=hbWr4PGMCyg', status: 0, notes: '' },
-            { id: 'p2_headlock_ground', level: 'P2', category: 'grappling', name_de: 'Side Headlock Befreiung am Boden', name_en: 'Side Headlock Release on Ground', desc: 'Befreiung wenn man am Boden seitlich im Kitzler/Headlock fixiert wird.', cues: ['Bein über den Gegner schlagen', 'Gesicht freikämpfen & Brücke'], youtube: 'https://www.youtube.com/watch?v=hbWr4PGMCyg', status: 0, notes: '' },
-            { id: 'p2_bearhug_front', level: 'P2', category: 'grappling', name_de: 'Bear Hug von vorne (Frei & Eingeklemmt)', name_en: 'Bear Hug Defense (Front)', desc: 'Abwehr gegen Umklammerung von vorne. Raum schaffen, Genitalschlag, Kopf weghaken.', cues: ['Schwerpunkt sofort tief senken', 'Kopf des Angreifers wegschieben'], youtube: 'https://www.youtube.com/watch?v=AQqzE72jQN4', status: 1, notes: '' },
-            { id: 'p2_bearhug_back', level: 'P2', category: 'grappling', name_de: 'Bear Hug von hinten (Frei & Eingeklemmt)', name_en: 'Bear Hug Defense (Rear)', desc: 'Abwehr gegen Umklammerung von hinten. Fersenstoss zum Schienbein, Ellbogen, Ausdrehen.', cues: ['Tiefe Basis bilden', 'Hüfte rausdrehen für Ellbogen'], youtube: 'https://www.youtube.com/watch?v=AQqzE72jQN4', status: 1, notes: '' },
+            // ---------- P2 MESSER-BEDROHUNG ----------
+            { id: 'p2_knife_front', code: 'P2H1', level: 'P2', category: 'knife', name_de: 'Messer-Bedrohung von vorne', name_en: 'Defenses against knife threat: from the front – at medium range', desc: 'Messer-Bedrohung von vorne, auf mittlerer Höhe.', cues: [], youtube: '', status: 0, notes: '' },
+            { id: 'p2_knife_back', code: 'P2H2', level: 'P2', category: 'knife', name_de: 'Messer-Bedrohung von hinten', name_en: 'Defenses against knife threat: from the back – at medium range', desc: 'Messer-Bedrohung von hinten, auf mittlerer Höhe.', cues: [], youtube: '', status: 0, notes: '' },
+            { id: 'p2_knife_side', code: 'P2H3', level: 'P2', category: 'knife', name_de: 'Messer-Bedrohung von der Seite', name_en: 'Defenses against knife threat: from the side – at medium range (in front and behind the arm)', desc: 'Messer-Bedrohung von der Seite, auf mittlerer Höhe (vor und hinter dem Arm).', cues: [], youtube: '', status: 0, notes: '' },
+            { id: 'p2_knife_high', code: 'P2H4', level: 'P2', category: 'knife', name_de: 'Messer-Bedrohung hoch (Seite / hinten)', name_en: 'Defenses against knife threat: from side or back – high (above the shoulder)', desc: 'Messer-Bedrohung von der Seite oder von hinten, hoch (über der Schulter).', cues: [], youtube: '', status: 0, notes: '' },
 
-            // P2 WAFFEN & TAKTIK
-            { id: 'p2_stick_defense', level: 'P2', category: 'weapon', name_de: 'Stock-Abwehr (Schwinger / 360-basiert)', name_en: 'Stick / Blunt Object Defense', desc: 'Abwehr gegen wuchtige Stockschläge von oben/seite mit 360°-Prinzip.', cues: ['Dem Angriff entgegengehen', 'Waffenarm sofort sichern & entwaffnen'], youtube: 'https://www.youtube.com/watch?v=AQqzE72jQN4', status: 0, notes: '' },
-            { id: 'p2_multiple_attackers', level: 'P2', category: 'weapon', name_de: 'Mehrere Angreifer & Tactical Scan', name_en: 'Multiple Attackers & Tactical Scan', desc: 'Positionierung zur Vermeidung von Einkreisung. Gegner als Schild nutzen.', cues: ['Niemals zwischen zwei Gegner geraten', 'Nach Konter sofort 360-Scan'], youtube: 'https://www.youtube.com/watch?v=rvCFTuPOSUU', status: 1, notes: '' }
+            // ---------- P2 BEFREIUNGEN & BODEN ----------
+            { id: 'p2_rear_armbar_throat', code: 'P2I1', level: 'P2', category: 'release', name_de: 'Headlock von hinten: Arm vorne am Hals', name_en: 'Release from head locks from the rear: arm-bar to front of throat (pressure on the windpipe)', desc: 'Befreiung, wenn der Arm von hinten vorne auf den Hals drückt (Druck auf die Luftröhre).', cues: [], youtube: '', status: 0, notes: '' },
+            { id: 'p2_rear_armbar_sides', code: 'P2I2', level: 'P2', category: 'release', name_de: 'Headlock von hinten: Druck seitlich am Hals', name_en: 'Release from head locks from the rear: arm-bar to both sides of the neck (carotid artery pressure)', desc: 'Befreiung bei Druck auf beide Halsseiten (Halsschlagader).', cues: [], youtube: '', status: 0, notes: '' },
+            { id: 'p2_rear_mouth', code: 'P2I3', level: 'P2', category: 'release', name_de: 'Hand vor dem Mund von hinten', name_en: 'Release from hand covering mouth from the rear', desc: 'Befreiung, wenn von hinten eine Hand auf den Mund gedrückt wird.', cues: [], youtube: '', status: 0, notes: '' },
+            { id: 'p2_choke_ground', code: 'P2K1', level: 'P2', category: 'release', name_de: 'Würge-Befreiung am Boden (Mount)', name_en: 'Release while on the ground: release from chokes where the attacker is sitting on the defender (mount position)', desc: 'Befreiung aus Würgegriffen, wenn der Angreifer auf dir sitzt (Mount).', cues: ['Explosiver Beckenhub (Bridge)', 'Arm des Angreifers festklammern'], youtube: '', status: 0, notes: '' },
+
+            // ---------- P2 FALLEN, STOCK & TAKTIK ----------
+            { id: 'p2_breakfalls', code: 'P2J1–J2', level: 'P2', category: 'tactics', name_de: 'Fallschule vorwärts & rückwärts', name_en: 'Dealing with falls: forward soft break-fall to the floor, backward break-fall', desc: 'Weiches Abfangen vorwärts zum Boden, Fallschule rückwärts.', cues: [], youtube: '', status: 0, notes: '' },
+            { id: 'p2_rolls', code: 'P2J3–J4', level: 'P2', category: 'tactics', name_de: 'Rolle vorwärts & rückwärts', name_en: 'Dealing with falls: forward roll, backward roll', desc: 'Rolle vorwärts und Rolle rückwärts.', cues: [], youtube: '', status: 0, notes: '' },
+            { id: 'p2_stick_use', code: 'P2L1', level: 'P2', category: 'tactics', name_de: 'Stockähnliche Gegenstände benutzen', name_en: 'Using common objects: using stick type objects for self defense', desc: 'Stockähnliche Gegenstände selbst zur Verteidigung einsetzen.', cues: [], youtube: '', status: 0, notes: '' },
+            { id: 'p2_multiple_attackers', code: 'P2M1–M2', level: 'P2', category: 'tactics', name_de: 'Zwei Angreifer', name_en: 'Simulation and tactics: defense vs. 2 attackers circling and performing all previously taught attacks; striking combinations vs. 2 attackers holding a punch pad', desc: 'Verteidigung gegen 2 Angreifer, die kreisen und alle bisher gelernten Angriffe ausführen. Schlagkombinationen gegen 2 Angreifer mit Pratze.', cues: ['Niemals zwischen zwei Gegner geraten', 'Nach Konter sofort 360-Scan'], youtube: '', status: 0, notes: '' },
+            { id: 'p2_slow_fighting', code: 'P2M3', level: 'P2', category: 'tactics', name_de: 'Slow Fighting', name_en: 'Simulation and tactics: slow fighting', desc: 'Kämpfen in langsamem Tempo.', cues: [], youtube: '', status: 0, notes: '' },
+            { id: 'p2_fitness', code: 'P2 Fitness', level: 'P2', category: 'tactics', name_de: 'Fitness P2', name_en: 'Fitness: burpees over partner in plank', desc: 'Burpees über einen Partner, der in der Planke ist.', cues: [], youtube: '', status: 0, notes: '' }
         ];
 
+        // Frühere Standard-Techniken, die laut PDF nicht zu P1/P2 gehören.
+        // Bei bestehenden Daten bleiben sie als "Extra" erhalten (mit Status & Notizen).
+        const OBSOLETE_DEFAULT_IDS = ['p2_inside_forearm', 'p2_choke_wall', 'p2_headlock_ground', 'p2_bearhug_front', 'p2_bearhug_back', 'p2_stick_defense'];
+        const DEFAULT_TECHNIQUE_IDS = DEFAULT_TECHNIQUES.map(t => t.id);
+
+        // Fremdvideos von YouTube (Stand Dez. 2026), nach Titel/Beschreibung ausgewählt – NICHT angeschaut.
+        // Meist andere Verbände/Schulen: Ausführung kann vom IKMF-Prüfungsstandard abweichen.
+        // Werden im Code gepflegt und nie in deinen gespeicherten Daten abgelegt.
+        const yt = id => `https://www.youtube.com/watch?v=${id}`;
+        const REFERENCE_VIDEOS = {
+            p1_stance: [{ url: yt('hnzae--eHC4'), title: 'Krav Maga Stances – Passive, Semi-Passive, Fighting Stance', channel: 'Austin Self Defense' }],
+            p1_punches: [
+                { url: yt('gtx4jZMLkE0'), title: 'Palm Heel Strike', channel: 'Krav Maga – Fit and Fearless' },
+                { url: yt('PyL92PdUS1Y'), title: 'Straight Punch (Protect Your Wrist By Adjusting Fist Position)', channel: 'Krav Maga Worldwide Fort Lauderdale' }
+            ],
+            p1_palm_elbow: [{ url: yt('emiLWOgzL8c'), title: 'Horizontal Elbows – You Need to Know in Krav Maga!', channel: 'Krav Maga West' }],
+            p2_hammerfists: [
+                { url: yt('LbNhPZ7EmWE'), title: 'Hammerfist to the Side (Defensive Components)', channel: 'Krav Maga Worldwide Fort Lauderdale' },
+                { url: yt('oMubITH9K8w'), title: 'Downward Hammerfist (Proper Knee Bend)', channel: 'Krav Maga Worldwide Fort Lauderdale' }
+            ],
+            p1_kicks: [
+                { url: yt('L8ZtxpQx_JY'), title: 'Krav Maga Basics: Knee Strikes', channel: 'John Maynard Training' },
+                { url: yt('F1zVM20V6tM'), title: '5 Basic Kicks for Beginners', channel: 'Krav Maga Girl' }
+            ],
+            p2_side_kick: [{ url: yt('ijJHxDkvkoM'), title: 'How To Throw A Side Kick In Krav Maga', channel: 'ClearSky.Training' }],
+            p1_360_outside: [{ url: yt('i_z1DkhzJyw'), title: '360 Degree Defenses (Proper Hand Position)', channel: 'Krav Maga Worldwide Fort Lauderdale' }],
+            p1_inside: [{ url: yt('JXSj7sHPl2c'), title: 'Inside Defense (Redirecting at the Correct Angle)', channel: 'Krav Maga Worldwide Fort Lauderdale' }],
+            p1_choke_pluck: [
+                { url: yt('Hzaq0y-JnXQ'), title: 'Choke from the Front – Two-Handed Pluck', channel: 'Krav Maga Worldwide Fort Lauderdale' },
+                { url: yt('QtUM03VM8_Y'), title: 'Basic choke from the side defense', channel: 'KravCam' },
+                { url: yt('UcrpqC8LV8E'), title: 'How to defend a throat choke from behind', channel: 'Urban Kombat' }
+            ],
+            p2_headlock_stand: [{ url: yt('zWIFUf2LTfA'), title: 'Headlock from the Side (Nose Grip Details)', channel: 'Krav Maga Worldwide Fort Lauderdale' }],
+            p1_fall_getup: [{ url: yt('Sf30caKRqS0'), title: 'Getting Up Off the Ground (3 Variations)', channel: 'Krav Maga Worldwide Fort Lauderdale' }],
+            p1_choke_ground_side: [{ url: yt('X__9UcvuJcg'), title: 'Side Choke on Ground', channel: '360 Krav Maga Spring Hill' }],
+            p1_breakfall: [{ url: yt('jUvPNyQwNk8'), title: 'Basic Overview Of Falls In Krav Maga', channel: 'ClearSky.Training' }],
+            p1_shield: [{ url: yt('p1yAyo8r8_Q'), title: 'Using common objects in self defence', channel: 'Krav Maga Finland' }],
+
+            p2_hooks: [{ url: yt('GIt9zkboUU0'), title: 'Step by Step: How To Throw A Hook Punch', channel: 'Krav Maga Worldwide' }],
+            p2_uppercut: [{ url: yt('5ObqPXqOn1I'), title: 'Uppercut Punch (Generating Power Properly)', channel: 'Krav Maga Worldwide Fort Lauderdale' }],
+            p2_vertical_elbows: [
+                { url: yt('0isXN6mCrwg'), title: 'Elbow #5 (Range of Motion)', channel: 'Krav Maga Worldwide Fort Lauderdale' },
+                { url: yt('5JFdxLmQNRg'), title: 'Elbow #6 (Hand Position)', channel: 'Krav Maga Worldwide Fort Lauderdale' },
+                { url: yt('Cpgqq4K90VQ'), title: 'Elbow #7 (Snapping the Elbow)', channel: 'Krav Maga Worldwide Fort Lauderdale' }
+            ],
+            p2_punch_movement: [
+                { url: yt('kZ-du9y2x-Y'), title: 'Straight Punch with Advance Step', channel: 'Krav Maga Worldwide Fort Lauderdale' },
+                { url: yt('1Ph4lyYHAP0'), title: 'Straight Punch with Retreat Step', channel: 'Krav Maga Worldwide Fort Lauderdale' }
+            ],
+            p2_def_front_kick: [{ url: yt('xX8POAiWDAo'), title: 'Defensive Front Kick (Static vs. Aggressive Attacker)', channel: 'Krav Maga Worldwide Fort Lauderdale' }],
+            p2_roundhouse: [{ url: yt('tteyd6c3jrA'), title: 'Roundhouse Kick for Self-Defence', channel: 'Krav Maga Global Auckland' }],
+
+            p2_inside_simultan: [{ url: yt('QSnhaxOBVvg'), title: 'Inside Defense w. Counterattack vs. Right Punch', channel: 'Krav Maga Worldwide Fort Lauderdale' }],
+            p2_inside_same_side: [{ url: yt('DxcHVnm8Vuc'), title: 'Inside Defense w. Counter against Left Punch', channel: 'Krav Maga Worldwide Fort Lauderdale' }],
+            p2_outside_hook: [{ url: yt('02Z78tp51fU'), title: 'Defence Against Hook Punch (Fighting Stance)', channel: 'Kapap Krav Maga Self Defence' }],
+            p2_outside_defense: [{ url: yt('xLKit9ZhZUA'), title: 'Geraden Schlag abwehren – Outside Defense', channel: 'Krav Maga Company' }],
+            p2_shin_defense: [
+                { url: yt('NE9Wq07Py4s'), title: 'Defense Against Front Kick (Redirecting With Shin)', channel: 'Krav Maga Worldwide Fort Lauderdale' },
+                { url: yt('pkGbrl2WkUU'), title: 'Low Round Kick Defense Using the Shin', channel: 'Krav Maga Worldwide Fort Lauderdale' }
+            ],
+
+            p2_knife_front: [{ url: yt('ijqrCN0o240'), title: 'Defending knife threat from front', channel: 'Urban Krav Maga' }],
+            p2_knife_back: [{ url: yt('MvFwGZ5F9YY'), title: 'Knife Threat from The Rear', channel: 'Urban Krav Maga' }],
+            p2_knife_high: [{ url: yt('wgRzdtmaWLI'), title: 'Knife threat to side of neck', channel: 'Urban Krav Maga' }],
+
+            p2_rear_armbar_throat: [{ url: yt('njhokUiabnw'), title: 'Headlock from Behind (Chin Position Strategy)', channel: 'Krav Maga Worldwide Fort Lauderdale' }],
+            p2_rear_armbar_sides: [{ url: yt('4-vnP1zcifg'), title: 'Headlock From Behind (Rear Naked Choke Escape)', channel: 'Krav Maga Worldwide Fort Lauderdale' }],
+            p2_rear_mouth: [{ url: yt('3vPj3wURkig'), title: 'Kidnapping Attempt from the rear', channel: 'Krav Maga Academy' }],
+            p2_choke_ground: [
+                { url: yt('wSf9pKvJQVg'), title: 'Self defense on mounted choke on the ground (IKMF)', channel: 'Krav Maga Institute NYC' },
+                { url: yt('uxxzrU5muzo'), title: 'Mount – Trap and Roll: Headlock or Close Choke', channel: 'Krav Maga Worldwide Fort Lauderdale' }
+            ],
+
+            p2_breakfalls: [{ url: yt('jUvPNyQwNk8'), title: 'Basic Overview Of Falls In Krav Maga', channel: 'ClearSky.Training' }],
+            p2_rolls: [
+                { url: yt('zLqOGunprqs'), title: 'Forward Roll (Preventing the Barrel Roll)', channel: 'Krav Maga Worldwide Fort Lauderdale' },
+                { url: yt('L1hetHKhiaQ'), title: 'How To Do A Backward Roll', channel: 'Institute Krav Maga Netherlands' }
+            ],
+            p2_stick_use: [{ url: yt('p1yAyo8r8_Q'), title: 'Using common objects in self defence', channel: 'Krav Maga Finland' }],
+            p2_multiple_attackers: [{ url: yt('wgvoHUS6MhY'), title: 'Krav Maga P2 multiple attacker drill', channel: 'Institute Krav Maga Netherlands' }]
+        };
         // Standard Weekly Schedule Presets
         const DEFAULT_SCHEDULE = {
             1: { active: true, title: 'IKMF Krav Maga Klasse', time: '19:00', duration: 60, type: 'ikmf', note: 'Fokus auf Partner-Drills & P2 Techniken' },
@@ -669,25 +970,40 @@
 
         // Standard Checklist Items
         const DEFAULT_CHECKLIST = [
-            { id: 'c1', label: 'Technische Präzision & Simultaneität (Inside Def + Punch)', done: true },
-            { id: 'c2', label: 'Aggression & Fighting Spirit (Druck nach vorne)', done: true },
+            { id: 'c1', label: 'Technische Präzision & Simultaneität (Inside Def + Punch)', done: false },
+            { id: 'c2', label: 'Aggression & Fighting Spirit (Druck nach vorne)', done: false },
             { id: 'c3', label: 'Stabile Balance & Taktische Beinarbeit', done: false },
             { id: 'c4', label: 'Konsequenter Tactical Scan (360-Umgebungs-Blick)', done: false }
         ];
 
         // Global State Object
         let appState = {
-            startDate: new Date().toISOString().split('T')[0],
+            startDate: formatLocalDate(new Date()),
             examDate: getFutureDateMonths(6),
             techniques: JSON.parse(JSON.stringify(DEFAULT_TECHNIQUES)),
             schedule: JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)),
             checklist: JSON.parse(JSON.stringify(DEFAULT_CHECKLIST)),
-            completedLogsCount: 12,
+            completedLogsCount: 0,
+            workoutLogs: [],
             activeTab: 'dashboard'
         };
 
+        // Aktueller 15-Minuten Spontan-Plan (5 Runden à 3 Min)
+        let spontanPlan = [];
+        const SOLO_TECHNIQUE_IDS = new Set([
+            'p1_stance', 'p1_punches', 'p1_palm_elbow', 'p2_hammerfists', 'p1_kicks', 'p2_side_kick',
+            'p1_combos', 'p1_360_outside', 'p1_inside', 'p1_fall_getup', 'p1_breakfall', 'p1_fitness',
+            'p2_hooks', 'p2_uppercut', 'p2_vertical_elbows', 'p2_punch_movement', 'p2_stomp_getup',
+            'p2_def_front_kick', 'p2_roundhouse', 'p2_inside_simultan', 'p2_inside_lean', 'p2_inside_same_side',
+            'p2_outside_hook', 'p2_outside_defense', 'p2_stopkick_heel', 'p2_shin_defense',
+            'p2_breakfalls', 'p2_rolls', 'p2_stick_use', 'p2_fitness'
+        ]);
+
         // Timer State Variables
         let timerInterval = null;
+        let timerEndTimestamp = null;
+        let lastProcessedSecond = null;
+        let timerRoundSeconds = 180; // konfigurierbare Rundenlänge in Sekunden
         let timerTimeLeft = 1800; // 30 min in sec
         let timerTotalTime = 1800;
         let timerIsRunning = false;
@@ -696,19 +1012,108 @@
 
         // Drill State Variables
         let drillIntervalTimeout = null;
+        let drillSpeakTimeout = null;
         let drillIsRunning = false;
+        let drillMuted = false;
+        let drillCallCount = 0;
+        let lastDrillAttackName = '';
 
         // WakeLock Reference
         let wakeLockSentinel = null;
-        let wakeLockUserRequested = true;
+        let wakeLockManualActive = false;
+
+        // Debounce Handles
+        let catalogSearchDebounce = null;
+        const noteSaveTimers = {};
 
         /* ----------------------------------------------------
            2. HELPER UTILITIES
         ---------------------------------------------------- */
+        function formatLocalDate(date) {
+            const d = date instanceof Date ? date : new Date(date);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function parseLocalDate(ymd) {
+            if (typeof ymd !== 'string') return null;
+            const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd.trim());
+            if (!match) return null;
+            const y = Number(match[1]);
+            const m = Number(match[2]) - 1;
+            const d = Number(match[3]);
+            const date = new Date(y, m, d);
+            if (date.getFullYear() !== y || date.getMonth() !== m || date.getDate() !== d) return null;
+            return date;
+        }
+
+        function formatShortDateDE(date) {
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            return `${day}.${month}.`;
+        }
+
+        function addMonthsSafe(dateStr, months) {
+            const base = parseLocalDate(dateStr) || parseLocalDate(formatLocalDate(new Date()));
+            const targetMonthIndex = base.getMonth() + months;
+            const targetYear = base.getFullYear() + Math.floor(targetMonthIndex / 12);
+            const normalizedMonth = ((targetMonthIndex % 12) + 12) % 12;
+            const lastDayOfMonth = new Date(targetYear, normalizedMonth + 1, 0).getDate();
+            const safeDay = Math.min(base.getDate(), lastDayOfMonth);
+            return formatLocalDate(new Date(targetYear, normalizedMonth, safeDay));
+        }
+
         function getFutureDateMonths(months) {
-            const d = new Date();
-            d.setMonth(d.getMonth() + months);
-            return d.toISOString().split('T')[0];
+            return addMonthsSafe(formatLocalDate(new Date()), months);
+        }
+
+        function refreshIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const styles = {
+                success: 'bg-tactical-900 border-emerald-500/60 text-emerald-300',
+                error: 'bg-tactical-900 border-red-500/60 text-red-300',
+                warning: 'bg-tactical-900 border-amber-500/60 text-amber-300',
+                info: 'bg-tactical-900 border-slate-600 text-slate-200'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto border rounded-xl px-4 py-3 text-xs font-semibold shadow-2xl transition-all duration-300 opacity-0 translate-y-2 ${styles[type] || styles.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('opacity-0', 'translate-y-2');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        // Macht Text sicher fürs Einsetzen in HTML (Anführungszeichen, <, > usw.)
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // Nur echte Web-Links (http/https) zulassen
+        function safeUrl(url) {
+            return /^https?:\/\//i.test(String(url || '').trim()) ? String(url).trim() : '';
         }
 
         function saveAppState() {
@@ -719,35 +1124,154 @@
             }
         }
 
+        // Übernimmt korrigierte Texte und neue Standard-Techniken aus dem Code,
+        // behält aber deinen Status, deine Notizen und eigene Techniken.
+        function syncDefaultTechniques() {
+            if (!Array.isArray(appState.techniques)) {
+                appState.techniques = JSON.parse(JSON.stringify(DEFAULT_TECHNIQUES));
+                return;
+            }
+            DEFAULT_TECHNIQUES.forEach(def => {
+                const saved = appState.techniques.find(t => t.id === def.id);
+                if (saved) {
+                    ['code', 'level', 'category', 'name_de', 'name_en', 'desc', 'cues', 'youtube'].forEach(key => {
+                        saved[key] = JSON.parse(JSON.stringify(def[key]));
+                    });
+                } else {
+                    appState.techniques.push(JSON.parse(JSON.stringify(def)));
+                }
+            });
+            appState.techniques.forEach(t => {
+                // Nicht mehr im Lehrplan P1/P2 -> als Extra behalten
+                if (OBSOLETE_DEFAULT_IDS.includes(t.id)) {
+                    t.level = 'Extra';
+                    t.category = 'extra';
+                    t.code = '';
+                }
+                // Alte Kategorien eigener Techniken auf die neuen umstellen
+                if (t.category === 'grappling') t.category = 'release';
+                if (t.category === 'weapon') t.category = 'tactics';
+                if (![0, 1, 2].includes(t.status)) t.status = 0;
+                if (typeof t.notes !== 'string') t.notes = '';
+                // Videos: eigene Liste pro Technik (wird nie vom Code überschrieben).
+                // Alte Einzel-Links eigener Techniken einmalig übernehmen.
+                if (!Array.isArray(t.videos)) t.videos = [];
+                const isOwn = !DEFAULT_TECHNIQUE_IDS.includes(t.id) && !OBSOLETE_DEFAULT_IDS.includes(t.id);
+                if (isOwn && safeUrl(t.youtube)) t.videos.push({ url: safeUrl(t.youtube), label: '', start: 0 });
+                t.youtube = '';
+            });
+        }
+
+        function normalizeAppState(raw) {
+            const validTabs = ['dashboard', 'planner', 'timer', 'catalog', 'drill'];
+            const validTypes = ['ikmf', 'technik', 'kombis', 'stress', 'express', 'spontan', 'rest'];
+
+            const merged = Object.assign({
+                startDate: formatLocalDate(new Date()),
+                examDate: getFutureDateMonths(6),
+                techniques: JSON.parse(JSON.stringify(DEFAULT_TECHNIQUES)),
+                schedule: JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)),
+                checklist: JSON.parse(JSON.stringify(DEFAULT_CHECKLIST)),
+                completedLogsCount: 0,
+                activeTab: 'dashboard'
+            }, raw && typeof raw === 'object' ? raw : {});
+
+            if (!parseLocalDate(merged.startDate)) merged.startDate = formatLocalDate(new Date());
+            if (!parseLocalDate(merged.examDate)) merged.examDate = getFutureDateMonths(6);
+
+            const normalizedSchedule = {};
+            [0, 1, 2, 3, 4, 5, 6].forEach(dayKey => {
+                const fallback = DEFAULT_SCHEDULE[dayKey];
+                const savedDay = (merged.schedule && merged.schedule[dayKey]) || {};
+                const parsedDuration = parseInt(savedDay.duration, 10);
+                normalizedSchedule[dayKey] = {
+                    active: typeof savedDay.active === 'boolean' ? savedDay.active : fallback.active,
+                    title: typeof savedDay.title === 'string' && savedDay.title.trim() ? savedDay.title : fallback.title,
+                    time: typeof savedDay.time === 'string' && /^\d{2}:\d{2}$/.test(savedDay.time) ? savedDay.time : fallback.time,
+                    duration: Number.isFinite(parsedDuration) ? Math.min(180, Math.max(5, parsedDuration)) : fallback.duration,
+                    type: validTypes.includes(savedDay.type) ? savedDay.type : fallback.type,
+                    note: typeof savedDay.note === 'string' ? savedDay.note : fallback.note
+                };
+            });
+            merged.schedule = normalizedSchedule;
+
+            if (!Array.isArray(merged.checklist) || !merged.checklist.length) {
+                merged.checklist = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+            } else {
+                merged.checklist = merged.checklist.map((item, idx) => ({
+                    id: String(item?.id || `c${idx + 1}`),
+                    label: String(item?.label || DEFAULT_CHECKLIST[idx]?.label || 'Checkpunkt'),
+                    done: Boolean(item?.done)
+                }));
+            }
+
+            const logs = parseInt(merged.completedLogsCount, 10);
+            merged.completedLogsCount = Number.isFinite(logs) && logs >= 0 ? logs : 0;
+            merged.workoutLogs = Array.isArray(merged.workoutLogs)
+                ? merged.workoutLogs
+                    .filter(entry => entry && parseLocalDate(entry.date))
+                    .map(entry => ({
+                        id: String(entry.id || `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`),
+                        date: entry.date,
+                        title: String(entry.title || 'Trainingseinheit'),
+                        duration: Number.isFinite(parseInt(entry.duration, 10)) ? parseInt(entry.duration, 10) : 30,
+                        preset: String(entry.preset || 'technik')
+                    }))
+                : [];
+            if (merged.workoutLogs.length > merged.completedLogsCount) {
+                merged.completedLogsCount = merged.workoutLogs.length;
+            }
+            merged.activeTab = validTabs.includes(merged.activeTab) ? merged.activeTab : 'dashboard';
+
+            appState = merged;
+            syncDefaultTechniques();
+        }
+
         function loadAppState() {
             try {
                 const stored = localStorage.getItem(STORAGE_KEY);
                 if (stored) {
                     const parsed = JSON.parse(stored);
-                    appState = Object.assign({}, appState, parsed);
+                    normalizeAppState(parsed);
+                } else {
+                    normalizeAppState(appState);
                 }
             } catch(e) {
                 console.warn('Fallback to default state:', e);
+                normalizeAppState(null);
             }
         }
 
         /* ----------------------------------------------------
            3. SCREEN WAKE LOCK API MANAGER
         ---------------------------------------------------- */
+        function shouldKeepWakeLock() {
+            return timerIsRunning || drillIsRunning || wakeLockManualActive;
+        }
+
         async function requestWakeLock() {
             if (!('wakeLock' in navigator)) {
                 updateWakeLockUI(false, 'Nicht unterstützt');
                 return;
             }
-            if (!wakeLockUserRequested) return;
+            if (wakeLockSentinel !== null) {
+                updateWakeLockUI(true, 'Bildschirm aktiv');
+                return;
+            }
 
             try {
-                wakeLockSentinel = await navigator.wakeLock.request('screen');
+                const sentinel = await navigator.wakeLock.request('screen');
+                wakeLockSentinel = sentinel;
                 updateWakeLockUI(true, 'Bildschirm aktiv');
 
-                wakeLockSentinel.addEventListener('release', () => {
-                    if (!timerIsRunning && !drillIsRunning) {
+                sentinel.addEventListener('release', () => {
+                    if (wakeLockSentinel === sentinel) {
+                        wakeLockSentinel = null;
+                    }
+                    if (!shouldKeepWakeLock()) {
                         updateWakeLockUI(false, 'Standby erlaubt');
+                    } else if (document.visibilityState === 'visible') {
+                        updateWakeLockUI(false, 'Unterbrochen');
                     }
                 });
             } catch (err) {
@@ -756,38 +1280,50 @@
             }
         }
 
-        async function releaseWakeLock() {
+        async function releaseWakeLock(force = false) {
+            if (!force && shouldKeepWakeLock()) return;
             if (wakeLockSentinel !== null) {
+                const current = wakeLockSentinel;
+                wakeLockSentinel = null;
                 try {
-                    await wakeLockSentinel.release();
-                    wakeLockSentinel = null;
+                    await current.release();
                 } catch(e) {}
             }
             updateWakeLockUI(false, 'Standby erlaubt');
         }
 
         function toggleWakeLockManual() {
-            wakeLockUserRequested = !wakeLockUserRequested;
-            if (wakeLockUserRequested) {
+            if (!('wakeLock' in navigator)) {
+                showToast('Wake-Lock wird von diesem Browser nicht unterstützt.', 'warning');
+                return;
+            }
+            wakeLockManualActive = !wakeLockManualActive;
+            if (wakeLockManualActive) {
                 requestWakeLock();
+                showToast('Bildschirm bleibt aktiv (Wake-Lock an).', 'success');
             } else {
                 releaseWakeLock();
+                if (timerIsRunning || drillIsRunning) {
+                    showToast('Manueller Wake-Lock aus (bleibt während Timer/Drill aktiv).', 'info');
+                } else {
+                    showToast('Bildschirm-Standby wieder erlaubt.', 'info');
+                }
             }
         }
 
         function updateWakeLockUI(active, text) {
-            const icon = document.getElementById('wakelock-icon');
+            const iconWrap = document.getElementById('wakelock-icon-wrap');
             const txt = document.getElementById('wakelock-text');
             const btn = document.getElementById('wakelock-btn');
             const timerStatus = document.getElementById('timer-wakelock-status');
 
             if (active) {
-                if (icon) icon.className = 'w-4 h-4 text-emerald-400';
+                if (iconWrap) iconWrap.className = 'inline-flex text-emerald-400';
                 if (txt) txt.textContent = text;
                 if (btn) btn.className = 'px-2.5 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center space-x-1.5 text-xs transition-colors';
                 if (timerStatus) timerStatus.textContent = 'Wake-Lock aktiv';
             } else {
-                if (icon) icon.className = 'w-4 h-4 text-slate-400';
+                if (iconWrap) iconWrap.className = 'inline-flex text-slate-400';
                 if (txt) txt.textContent = text;
                 if (btn) btn.className = 'px-2.5 py-1.5 rounded-lg bg-tactical-800 border border-slate-700 text-slate-400 flex items-center space-x-1.5 text-xs transition-colors';
                 if (timerStatus) timerStatus.textContent = 'Wake-Lock aus';
@@ -796,10 +1332,8 @@
 
         // Re-activate wake lock when returning to tab
         document.addEventListener('visibilitychange', async () => {
-            if (wakeLockSentinel !== null && document.visibilityState === 'visible') {
-                if (timerIsRunning || drillIsRunning) {
-                    await requestWakeLock();
-                }
+            if (document.visibilityState === 'visible' && shouldKeepWakeLock() && wakeLockSentinel === null) {
+                await requestWakeLock();
             }
         });
 
@@ -813,13 +1347,13 @@
                 if (AudioContext) audioCtx = new AudioContext();
             }
             if (audioCtx && audioCtx.state === 'suspended') {
-                audioCtx.resume();
+                audioCtx.resume().catch(() => {});
             }
             return audioCtx;
         }
 
-        function playBeep(freq = 440, duration = 0.15, type = 'sine') {
-            if (timerMuted) return;
+        function playBeep(freq = 440, duration = 0.15, type = 'sine', ignoreTimerMute = false) {
+            if (!ignoreTimerMute && timerMuted) return;
             try {
                 const ctx = getAudioContext();
                 if (!ctx) return;
@@ -888,30 +1422,56 @@
         /* ----------------------------------------------------
            6. DASHBOARD & EXAM ROADMAP CALCULATIONS
         ---------------------------------------------------- */
+        function countScheduledSessionsUntil(examDateStr, schedule) {
+            const today = parseLocalDate(formatLocalDate(new Date()));
+            const exam = parseLocalDate(examDateStr);
+            if (!today || !exam || exam <= today) return 0;
+
+            const msPerDay = 1000 * 60 * 60 * 24;
+            const totalDays = Math.round((exam - today) / msPerDay);
+            let activeDaysCountPerWeek = 0;
+            Object.values(schedule || {}).forEach(day => {
+                if (day && day.active) activeDaysCountPerWeek++;
+            });
+            if (activeDaysCountPerWeek === 0) return 0;
+
+            // Bei sehr weit entfernten Daten (> 10 Jahre) performant hochrechnen
+            if (totalDays > 3650) {
+                return Math.round((totalDays / 7) * activeDaysCountPerWeek);
+            }
+
+            let count = 0;
+            const cursor = new Date(today.getTime());
+            for (let i = 0; i < totalDays; i++) {
+                const dayIdx = cursor.getDay();
+                if (schedule[dayIdx] && schedule[dayIdx].active) count++;
+                cursor.setDate(cursor.getDate() + 1);
+            }
+            return count;
+        }
+
         function renderDashboard() {
-            const today = new Date();
-            const exam = new Date(appState.examDate);
-            const start = new Date(appState.startDate);
+            const today = parseLocalDate(formatLocalDate(new Date()));
+            const exam = parseLocalDate(appState.examDate) || today;
+            const start = parseLocalDate(appState.startDate) || today;
 
             // Date picker binding
             const picker = document.getElementById('exam-date-picker');
             if (picker) picker.value = appState.examDate;
 
-            // Difference in days
-            const diffTime = exam - today;
-            const daysLeft = Math.max(0, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
-            const weeksLeft = Math.ceil(daysLeft / 7);
+            // Exakte Differenz in lokalen Kalendertagen
+            const msPerDay = 1000 * 60 * 60 * 24;
+            const daysLeft = Math.max(0, Math.round((exam - today) / msPerDay));
+            const weeksLeft = daysLeft > 0 ? Math.ceil(daysLeft / 7) : 0;
 
-            // Active sessions calculation
-            let activeDaysCountPerWeek = 0;
-            Object.values(appState.schedule).forEach(day => {
-                if (day.active) activeDaysCountPerWeek++;
-            });
-            const sessionsLeft = Math.ceil(weeksLeft * activeDaysCountPerWeek);
+            // Exakte Zählung der verbleibenden aktiven Trainingstage bis zur Prüfung
+            const sessionsLeft = countScheduledSessionsUntil(appState.examDate, appState.schedule);
 
             // Technique stats
-            const totalTechs = appState.techniques.length;
-            const masteredTechs = appState.techniques.filter(t => t.status === 2).length;
+            // Extras (nicht im P1/P2-Lehrplan) zählen nicht zur Prüfungsbereitschaft
+            const examTechs = appState.techniques.filter(t => t.level !== 'Extra');
+            const totalTechs = examTechs.length;
+            const masteredTechs = examTechs.filter(t => t.status === 2).length;
             const techPercent = totalTechs > 0 ? Math.round((masteredTechs / totalTechs) * 100) : 0;
 
             // Readiness Score calculation (60% Tech + 40% Completed Logs)
@@ -924,44 +1484,59 @@
             if (totalReadiness >= 90) rankTitle = 'Prüfungsbereit';
 
             // UI updates
-            document.getElementById('header-days-count').textContent = `${daysLeft} Tage`;
+            document.getElementById('header-days-count').textContent = daysLeft === 1 ? '1 Tag' : `${daysLeft} Tage`;
             document.getElementById('dash-days-left').textContent = daysLeft;
-            document.getElementById('dash-weeks-left').textContent = `${weeksLeft} Wochen`;
+            document.getElementById('dash-weeks-left').textContent = weeksLeft === 1 ? '1 Woche' : `${weeksLeft} Wochen`;
             document.getElementById('dash-sessions-left').textContent = sessionsLeft;
             document.getElementById('dash-technique-percent').textContent = `${techPercent}%`;
             document.getElementById('dash-technique-count').textContent = `${masteredTechs} von ${totalTechs} sicher`;
             document.getElementById('dash-readiness-score').textContent = `${totalReadiness}%`;
             document.getElementById('dash-readiness-rank').textContent = rankTitle;
+            const logsEl = document.getElementById('dash-logs-count');
+            if (logsEl) logsEl.textContent = `${appState.completedLogsCount} / 30 Einheiten geloggt`;
 
             // Render Roadmap
             renderRoadmapPhases(start, exam, today);
+
+            // Render Weekly Barometer
+            renderWeeklyBarometer();
 
             // Render Next Workout
             renderNextWorkoutCard();
 
             // Render Examiner Checklist
             renderExaminerChecklist();
+
+            // Render 15-Min Spontan-Trainer
+            if (!spontanPlan.length) {
+                generateSpontanPlan(false);
+            } else {
+                renderSpontanPlan();
+            }
         }
 
         function updateExamDate(newDateStr) {
-            if (!newDateStr) return;
+            if (!newDateStr || !parseLocalDate(newDateStr)) return;
             appState.examDate = newDateStr;
             saveAppState();
             renderDashboard();
+            showToast('Prüfungsdatum aktualisiert.', 'success');
         }
 
         function addMonthsToExam(months) {
-            const current = new Date(appState.examDate || new Date());
-            current.setMonth(current.getMonth() + months);
-            appState.examDate = current.toISOString().split('T')[0];
+            const base = parseLocalDate(appState.examDate) ? appState.examDate : formatLocalDate(new Date());
+            appState.examDate = addMonthsSafe(base, months);
             saveAppState();
             renderDashboard();
+            showToast(`Prüfungsdatum um +${months} Mon. verschoben.`, 'info');
         }
 
         function renderRoadmapPhases(startDate, examDate, todayDate) {
-            const totalDuration = examDate - startDate;
-            const elapsed = todayDate - startDate;
-            const progressRatio = totalDuration > 0 ? Math.min(1, Math.max(0, elapsed / totalDuration)) : 0;
+            const effectiveStart = startDate > examDate ? todayDate : startDate;
+            const totalDuration = examDate - effectiveStart;
+            const elapsed = todayDate - effectiveStart;
+            const examReached = todayDate >= examDate;
+            const progressRatio = examReached ? 1 : (totalDuration > 0 ? Math.min(1, Math.max(0, elapsed / totalDuration)) : 0);
 
             const phases = [
                 { id: 1, title: 'Phase 1: Grundlagen & P2-Aufbau', share: 0.35, desc: 'Technik-Repertoire erlernen & Biomechanik festigen' },
@@ -971,55 +1546,301 @@
             ];
 
             let cumulative = 0;
-            let currentPhaseId = 1;
+            let currentPhaseId = examReached ? 4 : 1;
             const container = document.getElementById('roadmap-phases-container');
             container.innerHTML = '';
 
-            phases.forEach(phase => {
+            phases.forEach((phase, index) => {
                 const phaseStart = cumulative;
-                const phaseEnd = cumulative + phase.share;
+                const phaseEnd = index === phases.length - 1 ? 1 : Number((cumulative + phase.share).toFixed(4));
                 cumulative = phaseEnd;
 
-                const isActive = progressRatio >= phaseStart && progressRatio < phaseEnd;
-                const isPassed = progressRatio >= phaseEnd;
+                const isPassed = examReached || progressRatio >= phaseEnd;
+                const isActive = !examReached && progressRatio >= phaseStart && progressRatio < phaseEnd;
                 if (isActive) currentPhaseId = phase.id;
+
+                let dateRangeHtml = '';
+                if (totalDuration > 0) {
+                    const pStartDate = new Date(effectiveStart.getTime() + totalDuration * phaseStart);
+                    const pEndDate = new Date(effectiveStart.getTime() + totalDuration * phaseEnd);
+                    dateRangeHtml = `<span class="text-[10px] text-slate-500 font-mono">${formatShortDateDE(pStartDate)} – ${formatShortDateDE(pEndDate)}</span>`;
+                }
 
                 const card = document.createElement('div');
                 card.className = `p-3.5 rounded-xl border text-xs flex flex-col justify-between space-y-2 transition-all ${
                     isActive ? 'bg-amber-500/10 border-amber-500 text-amber-400 font-semibold shadow-md' :
-                    isPassed ? 'bg-tactical-950 border-emerald-500/40 text-emerald-400/90 opacity-80' :
+                    isPassed ? 'bg-tactical-950 border-emerald-500/40 text-emerald-400/90 opacity-85' :
                     'bg-tactical-950 border-slate-800 text-slate-400'
                 }`;
 
                 card.innerHTML = `
-                    <div class="flex items-center justify-between">
+                    <div class="flex items-start justify-between gap-2">
                         <span class="font-bold text-slate-200">${phase.title}</span>
-                        ${isActive ? '<span class="text-[10px] bg-amber-500 text-tactical-950 px-1.5 py-0.5 rounded font-black">AKTIV</span>' : ''}
-                        ${isPassed ? '<i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>' : ''}
+                        ${isActive ? '<span class="text-[10px] bg-amber-500 text-tactical-950 px-1.5 py-0.5 rounded font-black shrink-0">AKTIV</span>' : ''}
+                        ${isPassed ? '<i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>' : ''}
                     </div>
                     <p class="text-[11px] text-slate-400 leading-relaxed">${phase.desc}</p>
+                    ${dateRangeHtml}
                 `;
                 container.appendChild(card);
             });
 
-            document.getElementById('dash-current-phase-badge').textContent = `Phase ${currentPhaseId} Aktiv`;
-            lucide.createIcons();
+            const phaseBadge = document.getElementById('dash-current-phase-badge');
+            if (phaseBadge) {
+                phaseBadge.textContent = examReached ? 'Prüfungstag erreicht' : `Phase ${currentPhaseId} Aktiv`;
+            }
+            refreshIcons();
+        }
+
+        /* ---------- Visuelles Wochen-Barometer (Mo–So) ---------- */
+        function getISOWeekNumber(date) {
+            const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+            const dayNum = d.getDay() || 7;
+            d.setDate(d.getDate() + 4 - dayNum);
+            const yearStart = new Date(d.getFullYear(), 0, 1);
+            return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+        }
+
+        function getCurrentWeekDates() {
+            const today = parseLocalDate(formatLocalDate(new Date()));
+            const dayOfWeek = today.getDay(); // 0=So, 1=Mo..6=Sa
+            const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+            const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() + mondayOffset);
+            const days = [];
+            const shortNames = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+            const scheduleKeys = [1, 2, 3, 4, 5, 6, 0];
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+                days.push({
+                    label: shortNames[i],
+                    scheduleKey: scheduleKeys[i],
+                    dateStr: formatLocalDate(d),
+                    shortDate: formatShortDateDE(d),
+                    isToday: d.getTime() === today.getTime(),
+                    isPast: d.getTime() < today.getTime()
+                });
+            }
+            return days;
+        }
+
+        function renderWeeklyBarometer() {
+            const strip = document.getElementById('barometer-days-strip');
+            if (!strip) return;
+
+            const today = parseLocalDate(formatLocalDate(new Date()));
+            const weekDays = getCurrentWeekDates();
+            const weekDateSet = new Set(weekDays.map(d => d.dateStr));
+            const logsByDate = {};
+            (appState.workoutLogs || []).forEach(log => {
+                if (weekDateSet.has(log.date)) {
+                    logsByDate[log.date] = (logsByDate[log.date] || 0) + 1;
+                }
+            });
+
+            const plannedCount = weekDays.filter(d => appState.schedule[d.scheduleKey]?.active).length;
+            const doneCount = weekDays.reduce((sum, d) => sum + (logsByDate[d.dateStr] || 0), 0);
+            const ratio = plannedCount > 0 ? Math.min(100, Math.round((doneCount / plannedCount) * 100)) : (doneCount > 0 ? 100 : 0);
+
+            const weekLabel = document.getElementById('barometer-week-label');
+            if (weekLabel) weekLabel.textContent = `(KW ${getISOWeekNumber(today)})`;
+
+            const countBadge = document.getElementById('barometer-count-badge');
+            if (countBadge) {
+                countBadge.textContent = plannedCount > 0 ? `${doneCount} / ${plannedCount} Einheiten (${ratio}%)` : `${doneCount} Einheiten`;
+                countBadge.className = ratio >= 100 && doneCount > 0
+                    ? 'text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/40'
+                    : 'text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30';
+            }
+
+            const statusText = document.getElementById('barometer-status-text');
+            if (statusText) {
+                if (plannedCount === 0) {
+                    statusText.textContent = 'Aktiviere Trainingstage im Wochenplan, um ein Wochenziel zu setzen.';
+                } else if (doneCount >= plannedCount) {
+                    statusText.textContent = 'Wochenziel erreicht! Starke Disziplin – bleib dran.';
+                } else if (doneCount > 0) {
+                    const remaining = plannedCount - doneCount;
+                    statusText.textContent = `Auf Kurs – noch ${remaining === 1 ? '1 Einheit' : `${remaining} Einheiten`} bis zum Wochenziel.`;
+                } else {
+                    statusText.textContent = 'Starte deine Woche: Absolviere deine erste geplante Einheit.';
+                }
+            }
+
+            const bar = document.getElementById('barometer-progress-bar');
+            if (bar) bar.style.width = `${ratio}%`;
+
+            strip.innerHTML = weekDays.map(day => {
+                const isPlanned = Boolean(appState.schedule[day.scheduleKey]?.active);
+                const logsToday = logsByDate[day.dateStr] || 0;
+
+                let cardCls = 'bg-tactical-950 border-slate-800/80 text-slate-500';
+                let iconHtml = '<span class="text-[10px] text-slate-600">–</span>';
+                if (logsToday > 0) {
+                    cardCls = 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300';
+                    iconHtml = logsToday > 1
+                        ? `<span class="text-[11px] font-black text-emerald-400">${logsToday}×</span>`
+                        : '<i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i>';
+                } else if (isPlanned && day.isToday) {
+                    cardCls = 'bg-amber-500/15 border-amber-500 text-amber-300 shadow-sm';
+                    iconHtml = '<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse inline-block"></span>';
+                } else if (isPlanned && day.isPast) {
+                    cardCls = 'bg-red-500/5 border-red-500/30 text-slate-400';
+                    iconHtml = '<span class="text-[10px] text-red-400/80 font-bold">offen</span>';
+                } else if (isPlanned) {
+                    cardCls = 'bg-tactical-950 border-amber-500/30 text-slate-300';
+                    iconHtml = '<span class="w-2 h-2 rounded-full bg-amber-500/70 inline-block"></span>';
+                }
+
+                const todayRing = day.isToday ? 'ring-1 ring-amber-400/60' : '';
+                return `
+                    <div class="rounded-xl border p-2 flex flex-col items-center justify-between gap-1 text-center ${cardCls} ${todayRing}" title="${day.label} ${day.shortDate}">
+                        <span class="text-[11px] font-bold">${day.label}</span>
+                        <div class="h-4 flex items-center justify-center">${iconHtml}</div>
+                        <span class="text-[9px] font-mono opacity-70 hidden sm:block">${day.shortDate}</span>
+                    </div>
+                `;
+            }).join('');
+
+            const undoBtn = document.getElementById('btn-undo-log');
+            if (undoBtn) {
+                undoBtn.classList.toggle('hidden', !appState.workoutLogs || appState.workoutLogs.length === 0);
+            }
+            refreshIcons();
+        }
+
+        function quickLogTodayWorkout() {
+            const todayKey = new Date().getDay();
+            const planned = appState.schedule[todayKey];
+            const title = planned && planned.active ? planned.title : 'Freies Training';
+            const duration = planned && planned.active ? planned.duration : 30;
+            const preset = planned && planned.active ? (SCHEDULE_TYPE_TO_PRESET[planned.type] || 'technik') : 'technik';
+            logCompletedWorkout('', { title, duration, preset });
+        }
+
+        function undoLastWorkoutLog() {
+            if (!Array.isArray(appState.workoutLogs) || appState.workoutLogs.length === 0) return;
+            const removed = appState.workoutLogs.pop();
+            if (appState.completedLogsCount > 0) {
+                appState.completedLogsCount--;
+            }
+            saveAppState();
+            renderDashboard();
+            showToast(`Log vom ${removed.date} rückgängig gemacht.`, 'info');
+        }
+
+        /* ---------- 15-Minuten Spontan-Trainer ---------- */
+        function pickRandomUnique(pool, usedIds) {
+            const available = pool.filter(t => !usedIds.has(t.id));
+            if (!available.length) return null;
+            const picked = available[Math.floor(Math.random() * available.length)];
+            usedIds.add(picked.id);
+            return picked;
+        }
+
+        function generateSpontanPlan(showFeedback = true) {
+            const mode = document.getElementById('spontan-mode-filter')?.value || 'weak';
+            const curriculum = appState.techniques.filter(t => t.level !== 'Extra');
+
+            let basePool = curriculum;
+            if (mode === 'p2') {
+                basePool = curriculum.filter(t => t.level === 'P2');
+            } else if (mode === 'solo') {
+                basePool = curriculum.filter(t => SOLO_TECHNIQUE_IDS.has(t.id));
+            } else if (mode === 'weak') {
+                const weak = curriculum.filter(t => t.status < 2);
+                basePool = weak.length >= 5 ? weak : curriculum;
+            }
+            if (!basePool.length) basePool = curriculum;
+
+            const usedIds = new Set();
+            const slots = [
+                { slotLabel: 'Runde 1 · Warm-up & Basis', filter: t => t.level === 'P1' || t.category === 'striking' },
+                { slotLabel: 'Runde 2 · Schläge & Kicks', filter: t => t.category === 'striking' || t.level === 'P1' },
+                { slotLabel: 'Runde 3 · Abwehr (Stand)', filter: t => t.category === 'defense' },
+                { slotLabel: 'Runde 4 · Messer / Befreiung', filter: t => t.category === 'knife' || t.category === 'release' },
+                { slotLabel: 'Runde 5 · Taktik & Finisher', filter: t => t.category === 'tactics' || t.status < 2 }
+            ];
+
+            spontanPlan = slots.map((slot, idx) => {
+                const picked =
+                    pickRandomUnique(basePool.filter(slot.filter), usedIds) ||
+                    pickRandomUnique(basePool, usedIds) ||
+                    pickRandomUnique(curriculum, usedIds);
+                if (!picked) {
+                    return { round: idx + 1, slotLabel: slot.slotLabel, code: 'P2', name_de: 'Freier Schattenkampf', cue: 'Technisch sauber in Bewegung bleiben.', status: 1 };
+                }
+                const cue = (picked.notes && picked.notes.trim())
+                    || (picked.cues && picked.cues.length ? picked.cues.join(' · ') : picked.desc);
+                return {
+                    round: idx + 1,
+                    id: picked.id,
+                    slotLabel: slot.slotLabel,
+                    code: picked.code || picked.level,
+                    name_de: picked.name_de,
+                    cue: cue,
+                    status: picked.status
+                };
+            });
+
+            renderSpontanPlan();
+            if (showFeedback) {
+                showToast('Neuer 15-Minuten Spontan-Plan gewürfelt!', 'info');
+            }
+        }
+
+        function renderSpontanPlan() {
+            const container = document.getElementById('spontan-plan-list');
+            if (!container) return;
+
+            const statusDot = ['bg-slate-500', 'bg-amber-400', 'bg-emerald-400'];
+            container.innerHTML = spontanPlan.map(item => `
+                <div class="bg-tactical-950 border border-slate-800 rounded-xl p-3 flex flex-col justify-between space-y-2">
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[10px] font-bold text-amber-400 uppercase">${escapeHtml(item.slotLabel)}</span>
+                            <span class="w-2 h-2 rounded-full ${statusDot[item.status] || statusDot[0]} shrink-0"></span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700">${escapeHtml(item.code)}</span>
+                        </div>
+                        <p class="text-xs font-bold text-slate-100 leading-snug">${escapeHtml(item.name_de)}</p>
+                    </div>
+                    <p class="text-[11px] text-slate-400 leading-snug line-clamp-2">${escapeHtml(item.cue)}</p>
+                </div>
+            `).join('');
+        }
+
+        function startSpontanPlanInTimer() {
+            if (!spontanPlan.length) generateSpontanPlan(false);
+            if (timerIsRunning) pauseTimer();
+            switchTab('timer');
+            const roundSel = document.getElementById('timer-round-secs');
+            if (roundSel) {
+                roundSel.value = '180';
+                timerRoundSeconds = 180;
+            }
+            selectTimerPreset('spontan', false);
+            setTimerDurationMinutes(15);
+            startTimer();
+        }
+
+        // Index (0-6) des nächsten aktiven Trainingstags ab heute, oder null
+        function getNextWorkoutDayIdx() {
+            const todayDayIdx = new Date().getDay(); // 0-6
+            for (let i = 0; i < 7; i++) {
+                const checkIdx = (todayDayIdx + i) % 7;
+                if (appState.schedule[checkIdx] && appState.schedule[checkIdx].active) {
+                    return checkIdx;
+                }
+            }
+            return null;
         }
 
         function renderNextWorkoutCard() {
             const todayDayIdx = new Date().getDay(); // 0-6
-            let targetDayIdx = todayDayIdx;
-            let found = false;
-
-            // Search next active day
-            for (let i = 0; i < 7; i++) {
-                const checkIdx = (todayDayIdx + i) % 7;
-                if (appState.schedule[checkIdx] && appState.schedule[checkIdx].active) {
-                    targetDayIdx = checkIdx;
-                    found = true;
-                    break;
-                }
-            }
+            const nextIdx = getNextWorkoutDayIdx();
+            const found = nextIdx !== null;
+            const targetDayIdx = found ? nextIdx : todayDayIdx;
 
             const dayNames = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
             const workout = found ? appState.schedule[targetDayIdx] : { title: 'Freies Training', duration: 30, time: '18:00', note: 'Allgemeiner P2 Technik-Drill' };
@@ -1032,14 +1853,31 @@
         }
 
         function startWorkoutFromDashboard() {
+            const nextIdx = getNextWorkoutDayIdx();
+            if (nextIdx !== null) {
+                startSpecificWorkout(nextIdx);
+                return;
+            }
+            // Kein Trainingstag aktiv: freies 30-Min Technik-Training
+            if (timerIsRunning) pauseTimer();
             switchTab('timer');
             selectTimerPreset('technik');
+            setTimerDurationMinutes(30);
             startTimer();
         }
 
         function renderExaminerChecklist() {
             const container = document.getElementById('examiner-checklist');
             container.innerHTML = '';
+
+            const doneCount = appState.checklist.filter(item => item.done).length;
+            const badge = document.getElementById('checklist-progress-badge');
+            if (badge) {
+                badge.textContent = `${doneCount} / ${appState.checklist.length}`;
+                badge.className = doneCount === appState.checklist.length && appState.checklist.length > 0
+                    ? 'text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0'
+                    : 'text-xs font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 shrink-0';
+            }
 
             appState.checklist.forEach((item, idx) => {
                 const row = document.createElement('label');
@@ -1048,7 +1886,7 @@
                 }`;
                 row.innerHTML = `
                     <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklistItem(${idx})" class="mt-0.5 rounded border-slate-700 text-emerald-500 focus:ring-emerald-500 bg-tactical-800">
-                    <span class="leading-snug">${item.label}</span>
+                    <span class="leading-snug">${escapeHtml(item.label)}</span>
                 `;
                 container.appendChild(row);
             });
@@ -1069,9 +1907,17 @@
 
             const dayOrder = [1, 2, 3, 4, 5, 6, 0]; // Mo - So
             const dayLabels = { 1: 'Montag', 2: 'Dienstag', 3: 'Mittwoch', 4: 'Donnerstag', 5: 'Freitag', 6: 'Samstag', 0: 'Sonntag' };
+            const presetOptions = [
+                { value: 'technik', label: 'Technik & Biomechanik' },
+                { value: 'kombis', label: 'Kombis & Flow' },
+                { value: 'stress', label: 'Stress & Kondition' },
+                { value: 'express', label: '10-Min Express' },
+                { value: 'ikmf', label: 'IKMF Klasse (Technik-Timer)' }
+            ];
 
             dayOrder.forEach(dayKey => {
-                const data = appState.schedule[dayKey] || { active: false, title: 'Ruhetag', time: '18:00', duration: 30, type: 'rest', note: '' };
+                const data = appState.schedule[dayKey] || { active: false, title: 'Ruhetag', time: '18:00', duration: 30, type: 'technik', note: '' };
+                const currentType = presetOptions.some(o => o.value === data.type) ? data.type : 'technik';
 
                 const card = document.createElement('div');
                 card.className = `bg-tactical-950 border rounded-xl p-4 space-y-3 transition-all ${
@@ -1091,26 +1937,33 @@
                         <div class="space-y-2.5 text-xs">
                             <div>
                                 <label class="text-slate-400 block mb-0.5">Fokus / Einheit Name:</label>
-                                <input type="text" value="${data.title}" onchange="updatePlannerDay(${dayKey}, 'title', this.value)" class="w-full bg-tactical-900 border border-slate-700 rounded-lg p-2 text-slate-200 focus:outline-none focus:border-amber-500">
+                                <input type="text" value="${escapeHtml(data.title)}" onchange="updatePlannerDay(${dayKey}, 'title', this.value)" class="w-full bg-tactical-900 border border-slate-700 rounded-lg p-2 text-slate-200 focus:outline-none focus:border-amber-500">
+                            </div>
+
+                            <div>
+                                <label class="text-slate-400 block mb-0.5">Timer-Vorlage:</label>
+                                <select onchange="updatePlannerDay(${dayKey}, 'type', this.value)" class="w-full bg-tactical-900 border border-slate-700 rounded-lg p-1.5 text-slate-200 focus:outline-none focus:border-amber-500">
+                                    ${presetOptions.map(o => `<option value="${o.value}" ${currentType === o.value ? 'selected' : ''}>${o.label}</option>`).join('')}
+                                </select>
                             </div>
 
                             <div class="grid grid-cols-2 gap-2">
                                 <div>
                                     <label class="text-slate-400 block mb-0.5">Uhrzeit:</label>
-                                    <input type="time" value="${data.time}" onchange="updatePlannerDay(${dayKey}, 'time', this.value)" class="w-full bg-tactical-900 border border-slate-700 rounded-lg p-1.5 text-amber-400 font-bold focus:outline-none">
+                                    <input type="time" value="${escapeHtml(data.time)}" onchange="updatePlannerDay(${dayKey}, 'time', this.value)" class="w-full bg-tactical-900 border border-slate-700 rounded-lg p-1.5 text-amber-400 font-bold focus:outline-none">
                                 </div>
                                 <div>
                                     <label class="text-slate-400 block mb-0.5">Dauer (Min):</label>
-                                    <input type="number" min="10" max="120" step="5" value="${data.duration}" onchange="updatePlannerDay(${dayKey}, 'duration', parseInt(this.value))" class="w-full bg-tactical-900 border border-slate-700 rounded-lg p-1.5 text-slate-200 focus:outline-none">
+                                    <input type="number" min="5" max="180" step="5" value="${escapeHtml(data.duration)}" onchange="updatePlannerDay(${dayKey}, 'duration', this.value, this)" class="w-full bg-tactical-900 border border-slate-700 rounded-lg p-1.5 text-slate-200 focus:outline-none">
                                 </div>
                             </div>
 
                             <div>
                                 <label class="text-slate-400 block mb-0.5">Notiz / IKMF Ziel:</label>
-                                <input type="text" value="${data.note}" onchange="updatePlannerDay(${dayKey}, 'note', this.value)" placeholder="z.B. Schulter-Rotation beachten..." class="w-full bg-tactical-900 border border-slate-700 rounded-lg p-2 text-slate-400 focus:outline-none">
+                                <input type="text" value="${escapeHtml(data.note)}" onchange="updatePlannerDay(${dayKey}, 'note', this.value)" placeholder="z.B. Schulter-Rotation beachten..." class="w-full bg-tactical-900 border border-slate-700 rounded-lg p-2 text-slate-400 focus:outline-none focus:border-amber-500">
                             </div>
 
-                            <button onclick="startSpecificWorkout(${dayKey})" class="w-full mt-1 bg-tactical-800 hover:bg-amber-500 hover:text-tactical-950 border border-amber-500/30 text-amber-400 font-bold py-2 rounded-lg transition-colors flex items-center justify-center gap-1.5">
+                            <button type="button" onclick="startSpecificWorkout(${dayKey})" class="w-full mt-1 bg-tactical-800 hover:bg-amber-500 hover:text-tactical-950 border border-amber-500/30 text-amber-400 font-bold py-2 rounded-lg transition-colors flex items-center justify-center gap-1.5">
                                 <i data-lucide="play" class="w-3.5 h-3.5"></i> Im Timer starten
                             </button>
                         </div>
@@ -1121,14 +1974,31 @@
 
                 container.appendChild(card);
             });
-            lucide.createIcons();
+            refreshIcons();
         }
 
-        function updatePlannerDay(dayKey, field, value) {
-            if (!appState.schedule[dayKey]) appState.schedule[dayKey] = {};
-            appState.schedule[dayKey][field] = value;
+        function updatePlannerDay(dayKey, field, value, inputEl) {
+            if (!appState.schedule[dayKey]) {
+                appState.schedule[dayKey] = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE[dayKey]));
+            }
+            if (field === 'duration') {
+                const parsed = parseInt(value, 10);
+                const clamped = Number.isFinite(parsed) ? Math.min(180, Math.max(5, parsed)) : 30;
+                appState.schedule[dayKey][field] = clamped;
+                if (inputEl) inputEl.value = clamped;
+            } else if (field === 'active') {
+                appState.schedule[dayKey][field] = Boolean(value);
+                if (value && appState.schedule[dayKey].type === 'rest') {
+                    appState.schedule[dayKey].type = 'technik';
+                }
+            } else {
+                appState.schedule[dayKey][field] = value;
+            }
+
             saveAppState();
-            renderWeeklyPlanner();
+            if (field === 'active') {
+                renderWeeklyPlanner();
+            }
             renderDashboard();
         }
 
@@ -1137,16 +2007,38 @@
             saveAppState();
             renderWeeklyPlanner();
             renderDashboard();
+            showToast('Wochenplan auf Standard zurückgesetzt.', 'info');
         }
+
+        // Setzt die Timer-Dauer; fehlt der Wert im Auswahlfeld (z.B. 25 oder 90 Min), wird er ergänzt
+        function setTimerDurationMinutes(mins) {
+            const minsSel = document.getElementById('timer-total-mins');
+            if (!minsSel) return;
+            const value = String(Math.min(180, Math.max(5, parseInt(mins, 10) || 30)));
+            if (![...minsSel.options].some(o => o.value === value)) {
+                const opt = document.createElement('option');
+                opt.value = value;
+                opt.textContent = `${value} Minuten`;
+                minsSel.appendChild(opt);
+                [...minsSel.options]
+                    .sort((a, b) => Number(a.value) - Number(b.value))
+                    .forEach(o => minsSel.appendChild(o));
+            }
+            minsSel.value = value;
+            onTimerDurationChange();
+        }
+
+        // Wochenplan-Typ -> passende Timer-Vorlage
+        const SCHEDULE_TYPE_TO_PRESET = { technik: 'technik', kombis: 'kombis', stress: 'stress', express: 'express', spontan: 'spontan', ikmf: 'technik', rest: 'technik' };
 
         function startSpecificWorkout(dayKey) {
             const workout = appState.schedule[dayKey];
-            if (workout) {
-                const minsSel = document.getElementById('timer-total-mins');
-                if (minsSel) minsSel.value = workout.duration || 30;
-                onTimerDurationChange();
-            }
+            if (timerIsRunning) pauseTimer();
             switchTab('timer');
+            if (workout) {
+                selectTimerPreset(SCHEDULE_TYPE_TO_PRESET[workout.type] || 'technik', false);
+                setTimerDurationMinutes(workout.duration || 30);
+            }
             startTimer();
         }
 
@@ -1155,27 +2047,47 @@
         ---------------------------------------------------- */
         const TIMER_CUES = {
             technik: [
-                { title: 'Inside Defense (Gleichzeitiger Konter)', cue: 'Huftschnapp & synchrone Handfeuer-Abwehr beachten!' },
-                { title: 'Outside Forearm Defense', cue: 'Unterarm rechtzeitig als kompakten Schild aufbauen.' },
-                { title: 'Choke Release Plucking', cue: 'Explosiv zupfen, sofort Genitaltritt nachsetzen!' },
-                { title: 'Tactical Get-Up (Boden)', cue: 'Blick stets zum Gegner, hinteres Bein schützt Abstand.' }
+                { title: 'P2E – Inside Defense (alle 3 Varianten)', cue: 'Langsam & sauber beginnen, dann Tempo steigern.' },
+                { title: 'P2F – Outside Defense gegen Haken & gerade Schläge', cue: 'Beide Seiten gleich oft üben.' },
+                { title: 'P2G – Beinabwehr gegen Tritte', cue: 'Stopptritte und Schienbein-Abwehr abwechseln.' },
+                { title: 'P2H – Messer-Bedrohung (vorne, hinten, Seite, hoch)', cue: 'Nur mit Trainingsmesser üben.' },
+                { title: 'P2I – Headlocks von hinten', cue: 'Arm vorne, Druck seitlich, Hand vor dem Mund.' },
+                { title: 'P2K – Würge-Befreiung aus dem Mount', cue: 'Danach direkt aufstehen (P2D1).' }
             ],
             kombis: [
-                { title: 'Straight Punch + Low Kick Kombi', cue: 'Schlagkombination veranlasst Deckung oben, schlussfolgere Low Kick.' },
-                { title: 'Hammerfaust Serie 360', cue: 'Rundum-Schläge mit voller Hüft-Drehung unter Last.' },
-                { title: 'Front Kick + Ellbogen 1-7', cue: 'Distanz mit Kick schliessen, im Nahkampf Ellbogen durchziehen.' }
+                { title: 'P2A + P2B – Haken, Uppercut & vertikale Ellbogen', cue: 'Mit P1-Schlägen zu Serien verbinden.' },
+                { title: 'P2C – Schläge mit Vor- & Rückwärtsbewegung', cue: 'Aus halb-passiver Stellung und aus Kampfstellung.' },
+                { title: 'P2D – Defensiver Tritt & Roundhouse', cue: 'Roundhouse horizontal und diagonal.' },
+                { title: 'P1H – Kombinationen in alle Richtungen', cue: 'Alle P1-Techniken einbauen.' }
             ],
             stress: [
-                { title: 'Prüfungs-Sprint: 360-Grad Dauerfeuer', cue: 'Maximale Aggression & Ausdauer! Weiteratmen!' },
-                { title: 'Boden-Befreiung Mount / Choke', cue: 'Bridge & Roll explosiv! Keine Pause am Boden!' },
-                { title: 'Wand-Würge & Mehrere Angreifer', cue: 'Drehbewegung nutzen, sofort Tactical Scan durchführen!' }
+                { title: 'P2M1 – Zwei Angreifer', cue: 'Angreifer kreisen und greifen mit allem Gelernten an.' },
+                { title: 'P2M2 – Schlagkombis gegen 2 Pratzen', cue: 'Ständig zwischen beiden wechseln.' },
+                { title: 'P2 Fitness – Burpees über Partner', cue: 'Partner hält die Planke.' }
             ],
             express: [
-                { title: '10-Min P2 Express Drill', cue: 'Höchste Intensität! Fokus auf saubere Biomechanik.' }
+                { title: 'Express 1 – P1/P2 Schläge & Kicks (P2A–D)', cue: 'Kurze, explosive Serien mit Bewegung und Deckung.' },
+                { title: 'Express 2 – Inside/Outside & Beinabwehr (P2E–G)', cue: 'Abwehr und Konter simultan auslösen.' },
+                { title: 'Express 3 – Messer & Headlocks (P2H–I)', cue: 'Klare Kontrollpunkte, sofort Konter + 360-Scan.' },
+                { title: 'Express 4 – Boden, Aufstehen & Finish (P2K/P2M)', cue: 'Explosiv aus dem Mount lösen und sicher aufstehen.' }
             ]
         };
 
-        function selectTimerPreset(presetKey) {
+        function updateTimerPhaseBadge(state) {
+            const badge = document.getElementById('timer-phase-badge');
+            if (!badge) return;
+            const styles = {
+                ready: { text: 'Bereit', cls: 'px-2.5 py-1 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/20 font-bold uppercase' },
+                running: { text: 'Läuft', cls: 'px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold uppercase animate-pulse' },
+                paused: { text: 'Pausiert', cls: 'px-2.5 py-1 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/40 font-bold uppercase' },
+                done: { text: 'Beendet', cls: 'px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold uppercase' }
+            };
+            const cfg = styles[state] || styles.ready;
+            badge.textContent = cfg.text;
+            badge.className = cfg.cls;
+        }
+
+        function selectTimerPreset(presetKey, autoAdjustDuration = true) {
             currentTimerPreset = presetKey;
             document.querySelectorAll('.timer-preset-btn').forEach(btn => {
                 btn.className = 'timer-preset-btn p-3 rounded-xl border border-slate-700 bg-tactical-800 text-slate-300 text-left text-xs font-bold hover:border-slate-500 transition-all';
@@ -1185,21 +2097,61 @@
                 activeBtn.className = 'timer-preset-btn p-3 rounded-xl border border-amber-500 bg-amber-500/10 text-amber-400 text-left text-xs font-bold transition-all';
             }
 
-            updateTimerCueDisplay(0);
+            if (autoAdjustDuration && presetKey === 'express' && !timerIsRunning) {
+                const roundSel = document.getElementById('timer-round-secs');
+                if (roundSel) {
+                    roundSel.value = '120';
+                    timerRoundSeconds = 120;
+                }
+                setTimerDurationMinutes(10);
+                return;
+            }
+
+            if (autoAdjustDuration && presetKey === 'spontan' && !timerIsRunning) {
+                if (!spontanPlan.length) generateSpontanPlan(false);
+                const roundSel = document.getElementById('timer-round-secs');
+                if (roundSel) {
+                    roundSel.value = '180';
+                    timerRoundSeconds = 180;
+                }
+                setTimerDurationMinutes(15);
+                return;
+            }
+
+            const elapsed = Math.max(0, timerTotalTime - timerTimeLeft);
+            const currentRoundIdx = Math.floor(elapsed / timerRoundSeconds);
+            updateTimerCueDisplay(currentRoundIdx);
         }
 
         function onTimerDurationChange() {
-            const mins = parseInt(document.getElementById('timer-total-mins').value) || 30;
+            if (timerIsRunning) pauseTimer();
+            const mins = parseInt(document.getElementById('timer-total-mins').value, 10) || 30;
             timerTotalTime = mins * 60;
             timerTimeLeft = timerTotalTime;
+            timerEndTimestamp = null;
+            lastProcessedSecond = null;
+            updateTimerPhaseBadge('ready');
+            updateTimerDisplayUI();
+        }
+
+        function onTimerRoundLengthChange() {
+            const secs = parseInt(document.getElementById('timer-round-secs')?.value, 10);
+            timerRoundSeconds = Number.isFinite(secs) && secs >= 30 ? secs : 180;
             updateTimerDisplayUI();
         }
 
         function startTimer() {
             if (timerIsRunning) return;
+            getAudioContext();
+            // Nach Trainingsende zuerst neu aufziehen, statt sofort wieder zu "beenden"
+            if (timerTimeLeft <= 0) onTimerDurationChange();
+
             timerIsRunning = true;
+            timerEndTimestamp = Date.now() + (timerTimeLeft * 1000);
+            lastProcessedSecond = timerTimeLeft;
 
             requestWakeLock();
+            updateTimerPhaseBadge('running');
 
             document.getElementById('btn-timer-start').disabled = true;
             document.getElementById('btn-timer-start').classList.add('opacity-50');
@@ -1208,35 +2160,68 @@
 
             playGongSound();
 
+            // Wall-Clock basiert (250ms Takt) -> kein Drift bei Tab-Wechsel oder Mobile-Throttling
             timerInterval = setInterval(() => {
-                if (timerTimeLeft > 0) {
-                    timerTimeLeft--;
-                    updateTimerDisplayUI();
+                if (!timerIsRunning || timerEndTimestamp === null) return;
+                const remaining = Math.max(0, Math.ceil((timerEndTimestamp - Date.now()) / 1000));
+                if (remaining === lastProcessedSecond) return;
 
-                    // Countdown audio for last 3 seconds of intervals
-                    if (timerTimeLeft % 60 <= 3 && timerTimeLeft % 60 > 0) {
-                        playBeep(440, 0.1);
-                    } else if (timerTimeLeft % 60 === 0 && timerTimeLeft > 0) {
+                const prevElapsed = Math.max(0, timerTotalTime - lastProcessedSecond);
+                lastProcessedSecond = remaining;
+                timerTimeLeft = remaining;
+                updateTimerDisplayUI();
+
+                if (remaining > 0) {
+                    const elapsed = timerTotalTime - remaining;
+                    const crossedRound = Math.floor(elapsed / timerRoundSeconds) > Math.floor(prevElapsed / timerRoundSeconds);
+                    const secsToRoundEnd = timerRoundSeconds - (elapsed % timerRoundSeconds);
+                    if (crossedRound) {
                         playGongSound();
+                    } else if ((secsToRoundEnd <= 3 && remaining > 3) || remaining <= 3) {
+                        playBeep(440, 0.1);
                     }
                 } else {
-                    pauseTimer();
-                    playGongSound();
-                    alert('Trainingseinheit erfolgreich beendet! Starke Leistung.');
-                    logCompletedWorkout();
+                    finishTimerSession();
                 }
-            }, 1000);
+            }, 250);
         }
 
-        function pauseTimer() {
+        function finishTimerSession() {
             timerIsRunning = false;
+            timerEndTimestamp = null;
             if (timerInterval) clearInterval(timerInterval);
+            timerInterval = null;
             releaseWakeLock();
 
             document.getElementById('btn-timer-start').disabled = false;
             document.getElementById('btn-timer-start').classList.remove('opacity-50');
             document.getElementById('btn-timer-pause').disabled = true;
             document.getElementById('btn-timer-pause').classList.add('opacity-50');
+
+            updateTimerPhaseBadge('done');
+            playGongSound();
+            logCompletedWorkout('Trainingseinheit beendet! Starke Leistung.');
+        }
+
+        function pauseTimer() {
+            const wasRunning = timerIsRunning;
+            if (timerIsRunning && timerEndTimestamp !== null) {
+                timerTimeLeft = Math.max(0, Math.ceil((timerEndTimestamp - Date.now()) / 1000));
+            }
+            timerIsRunning = false;
+            timerEndTimestamp = null;
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = null;
+            releaseWakeLock();
+
+            document.getElementById('btn-timer-start').disabled = false;
+            document.getElementById('btn-timer-start').classList.remove('opacity-50');
+            document.getElementById('btn-timer-pause').disabled = true;
+            document.getElementById('btn-timer-pause').classList.add('opacity-50');
+
+            if (wasRunning && timerTimeLeft > 0) {
+                updateTimerPhaseBadge('paused');
+            }
         }
 
         function resetTimer() {
@@ -1246,16 +2231,15 @@
 
         function toggleTimerMute() {
             timerMuted = !timerMuted;
-            const icon = document.getElementById('icon-timer-mute');
+            const iconWrap = document.getElementById('icon-timer-mute-wrap');
             const text = document.getElementById('text-timer-mute');
 
-            if (timerMuted) {
-                icon.className = 'w-4 h-4 text-slate-500';
-                text.textContent = 'Stumm';
-            } else {
-                icon.className = 'w-4 h-4 text-emerald-400';
-                text.textContent = 'Ton an';
+            if (iconWrap) {
+                iconWrap.className = timerMuted ? 'inline-flex text-slate-500' : 'inline-flex text-emerald-400';
+                iconWrap.innerHTML = `<i data-lucide="${timerMuted ? 'volume-x' : 'volume-2'}" class="w-4 h-4"></i>`;
+                refreshIcons();
             }
+            if (text) text.textContent = timerMuted ? 'Stumm' : 'Ton an';
         }
 
         function updateTimerDisplayUI() {
@@ -1264,49 +2248,143 @@
             const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
             document.getElementById('timer-display').textContent = formatted;
 
-            const percent = ((timerTotalTime - timerTimeLeft) / timerTotalTime) * 100;
-            document.getElementById('timer-progress-bar').style.width = `${percent}%`;
+            const percent = timerTotalTime > 0 ? ((timerTotalTime - timerTimeLeft) / timerTotalTime) * 100 : 0;
+            document.getElementById('timer-progress-bar').style.width = `${Math.min(100, Math.max(0, percent))}%`;
 
-            const currentRound = Math.floor((timerTotalTime - timerTimeLeft) / 180) + 1;
-            const totalRounds = Math.ceil(timerTotalTime / 180);
+            const totalRounds = Math.max(1, Math.ceil(timerTotalTime / timerRoundSeconds));
+            const currentRound = Math.min(totalRounds, Math.floor(Math.max(0, timerTotalTime - timerTimeLeft) / timerRoundSeconds) + 1);
             document.getElementById('timer-round-info').textContent = `Runde ${currentRound} / ${totalRounds}`;
 
             updateTimerCueDisplay(currentRound - 1);
         }
 
         function updateTimerCueDisplay(roundIdx) {
-            const cues = TIMER_CUES[currentTimerPreset] || TIMER_CUES['technik'];
+            let cues;
+            if (currentTimerPreset === 'spontan') {
+                if (!spontanPlan.length) generateSpontanPlan(false);
+                cues = spontanPlan.map(item => ({
+                    title: `${item.code ? item.code + ' – ' : ''}${item.name_de}`,
+                    cue: item.cue
+                }));
+            } else {
+                cues = TIMER_CUES[currentTimerPreset] || TIMER_CUES['technik'];
+            }
             const item = cues[roundIdx % cues.length];
 
             document.getElementById('timer-exercise-title').textContent = item.title;
-            document.getElementById('timer-exercise-cue').textContent = `IKMF Cue: ${item.cue}`;
+            document.getElementById('timer-exercise-cue').textContent = `Tipp: ${item.cue}`;
         }
 
-        function logCompletedWorkout() {
+        function logCompletedWorkout(prefix, meta = {}) {
+            const durationMins = Number.isFinite(parseInt(meta.duration, 10))
+                ? parseInt(meta.duration, 10)
+                : Math.max(1, Math.round(timerTotalTime / 60));
+            const presetNames = {
+                technik: 'Technik & Biomechanik',
+                kombis: 'Kombis & Flow',
+                stress: 'Stress & Kondition',
+                express: '10-Min Express',
+                spontan: '15-Min Spontan-Trainer'
+            };
+            const presetKey = meta.preset || currentTimerPreset || 'technik';
+            const title = meta.title || presetNames[presetKey] || 'Trainingseinheit';
+
+            if (!Array.isArray(appState.workoutLogs)) appState.workoutLogs = [];
+            appState.workoutLogs.push({
+                id: 'log_' + Date.now(),
+                date: formatLocalDate(new Date()),
+                title: title,
+                duration: durationMins,
+                preset: presetKey
+            });
             appState.completedLogsCount++;
             saveAppState();
             renderDashboard();
-            alert(`Einheit erfolgreich geloggt! Insgesamte Einheiten: ${appState.completedLogsCount}`);
+            const intro = (typeof prefix === 'string' && prefix) ? `${prefix} ` : '';
+            showToast(`${intro}Einheit geloggt! Gesamt: ${appState.completedLogsCount}`, 'success');
         }
 
         /* ----------------------------------------------------
            9. IKMF TECHNIK-KATALOG & CUSTOM MODAL
         ---------------------------------------------------- */
+        function debouncedRenderCatalog() {
+            if (catalogSearchDebounce) clearTimeout(catalogSearchDebounce);
+            catalogSearchDebounce = setTimeout(() => renderTechniqueCatalog(), 120);
+        }
+
+        function resetCatalogFilters() {
+            const searchEl = document.getElementById('catalog-search');
+            const catEl = document.getElementById('catalog-category-filter');
+            const statusEl = document.getElementById('catalog-status-filter');
+            if (searchEl) searchEl.value = '';
+            if (catEl) catEl.value = 'all';
+            if (statusEl) statusEl.value = 'all';
+            renderTechniqueCatalog();
+        }
+
         function renderTechniqueCatalog() {
             const container = document.getElementById('catalog-cards-container');
             container.innerHTML = '';
 
-            const searchTerm = (document.getElementById('catalog-search')?.value || '').toLowerCase();
+            const searchTerm = (document.getElementById('catalog-search')?.value || '').trim().toLowerCase();
             const catFilter = document.getElementById('catalog-category-filter')?.value || 'all';
+            const statusFilter = document.getElementById('catalog-status-filter')?.value || 'all';
 
             const filtered = appState.techniques.filter(t => {
-                const matchesSearch = t.name_de.toLowerCase().includes(searchTerm) ||
-                                      t.name_en.toLowerCase().includes(searchTerm) ||
-                                      t.desc.toLowerCase().includes(searchTerm);
-                const matchesCat = catFilter === 'all' || t.category === catFilter;
-                return matchesSearch && matchesCat;
+                const haystack = [t.code, t.name_de, t.name_en, t.desc, t.notes].map(v => String(v || '').toLowerCase());
+                const matchesSearch = !searchTerm || haystack.some(v => v.includes(searchTerm));
+                let matchesCat;
+                if (catFilter === 'all') matchesCat = true;
+                else if (catFilter === 'p1') matchesCat = t.level === 'P1';
+                else if (catFilter === 'extra') matchesCat = t.level === 'Extra';
+                else matchesCat = t.level === 'P2' && t.category === catFilter;
+                const matchesStatus = statusFilter === 'all' || String(t.status) === statusFilter;
+                return matchesSearch && matchesCat && matchesStatus;
             });
 
+            // Reihenfolge wie im Lehrplan, danach eigene Techniken, ganz am Schluss Extras
+            const sortRank = t => {
+                const idx = DEFAULT_TECHNIQUE_IDS.indexOf(t.id);
+                if (idx >= 0) return idx;
+                return t.level === 'Extra' ? 2000 : 1000;
+            };
+            filtered.sort((a, b) => sortRank(a) - sortRank(b));
+
+            // Treffer- & Status-Übersicht aktualisieren
+            const summaryEl = document.getElementById('catalog-summary');
+            if (summaryEl) {
+                const masteredInView = filtered.filter(t => t.status === 2).length;
+                const inWorkInView = filtered.filter(t => t.status === 1).length;
+                const hasActiveFilters = Boolean(searchTerm) || catFilter !== 'all' || statusFilter !== 'all';
+                summaryEl.innerHTML = `
+                    <span>
+                        <strong class="text-slate-200">${filtered.length}</strong> von ${appState.techniques.length} Techniken
+                        · <span class="text-emerald-400">${masteredInView} sicher</span>
+                        · <span class="text-amber-400">${inWorkInView} in Arbeit</span>
+                    </span>
+                    ${hasActiveFilters ? '<button type="button" onclick="resetCatalogFilters()" class="text-amber-400 hover:text-amber-300 underline font-semibold">Filter zurücksetzen</button>' : ''}
+                `;
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-1 md:col-span-2 bg-tactical-950 border border-slate-800 rounded-2xl p-8 text-center space-y-3">
+                        <p class="text-sm font-semibold text-slate-300">Keine Techniken für diese Filter gefunden.</p>
+                        <button type="button" onclick="resetCatalogFilters()" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-slate-700 border border-slate-700 text-amber-400 text-xs font-bold transition-colors">
+                            Filter zurücksetzen
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const statusBadges = [
+                { label: 'Nicht geübt', class: 'bg-slate-800 text-slate-400 border-slate-700' },
+                { label: 'In Arbeit', class: 'bg-amber-500/10 text-amber-400 border-amber-500/30' },
+                { label: 'Prüfungssicher', class: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' }
+            ];
+
+            const frag = document.createDocumentFragment();
             filtered.forEach(tech => {
                 const card = document.createElement('div');
                 card.className = `bg-tactical-950 border rounded-2xl p-4 sm:p-5 space-y-3 flex flex-col justify-between transition-all ${
@@ -1315,56 +2393,105 @@
                     'border-slate-800'
                 }`;
 
-                const statusBadges = [
-                    { label: 'Nicht geübt', class: 'bg-slate-800 text-slate-400 border-slate-700' },
-                    { label: 'In Arbeit', class: 'bg-amber-500/10 text-amber-400 border-amber-500/30' },
-                    { label: 'Prüfungssicher', class: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' }
-                ];
+                const badge = statusBadges[tech.status] || statusBadges[0];
+                const refRows = (REFERENCE_VIDEOS[tech.id] || []).map(v => {
+                    const href = safeUrl(v.url);
+                    if (!href) return '';
+                    const ytId = extractYouTubeId(href);
+                    if (ytId) {
+                        return `
+                            <button type="button" data-ytid="${escapeHtml(ytId)}" data-start="0" data-title="${escapeHtml(v.title)}" data-sub="${escapeHtml((tech.code ? tech.code + ' – ' : '') + tech.name_de)}" data-url="${escapeHtml(href)}" onclick="openVideoPlayerModal(this.dataset.ytid, Number(this.dataset.start), this.dataset.title, this.dataset.sub, this.dataset.url)" class="text-sky-300 hover:text-sky-200 flex items-center gap-1.5 min-w-0 text-left w-full">
+                                <i data-lucide="play-circle" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                                <span class="truncate">${escapeHtml(v.title)}${v.channel ? ` <span class="text-slate-500">· ${escapeHtml(v.channel)}</span>` : ''}</span>
+                            </button>`;
+                    }
+                    return `
+                        <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="text-sky-300 hover:text-sky-200 flex items-center gap-1.5 min-w-0">
+                            <i data-lucide="play-circle" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                            <span class="truncate">${escapeHtml(v.title)}${v.channel ? ` <span class="text-slate-500">· ${escapeHtml(v.channel)}</span>` : ''}</span>
+                        </a>`;
+                }).join('');
+
+                const videos = Array.isArray(tech.videos) ? tech.videos : [];
+                const videoRows = videos.map((v, idx) => {
+                    const href = buildVideoLink(v);
+                    if (!href) return '';
+                    const label = v.label || (isYouTubeUrl(v.url) ? 'YouTube-Video' : 'Video');
+                    const startText = v.start ? ` · ab ${formatStartTime(v.start)}` : '';
+                    const ytId = extractYouTubeId(v.url);
+                    const triggerHtml = ytId
+                        ? `<button type="button" data-ytid="${escapeHtml(ytId)}" data-start="${Number(v.start) || 0}" data-title="${escapeHtml(label)}" data-sub="${escapeHtml((tech.code ? tech.code + ' – ' : '') + tech.name_de)}" data-url="${escapeHtml(href)}" onclick="openVideoPlayerModal(this.dataset.ytid, Number(this.dataset.start), this.dataset.title, this.dataset.sub, this.dataset.url)" class="text-amber-400 hover:text-amber-300 flex items-center gap-1.5 font-semibold min-w-0 text-left">
+                                <i data-lucide="play-circle" class="w-4 h-4 text-red-500 shrink-0"></i>
+                                <span class="truncate">${escapeHtml(label)}${startText}</span>
+                            </button>`
+                        : `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="text-amber-400 hover:text-amber-300 flex items-center gap-1.5 font-semibold min-w-0">
+                                <i data-lucide="play-circle" class="w-4 h-4 text-red-500 shrink-0"></i>
+                                <span class="truncate">${escapeHtml(label)}${startText}</span>
+                            </a>`;
+                    return `
+                        <div class="flex items-center justify-between gap-2">
+                            ${triggerHtml}
+                            <button type="button" aria-label="Video entfernen" data-id="${escapeHtml(tech.id)}" data-idx="${idx}" onclick="removeTechniqueVideo(this.dataset.id, Number(this.dataset.idx))" title="Video entfernen" class="text-slate-500 hover:text-red-400 px-1">✕</button>
+                        </div>`;
+                }).join('');
 
                 card.innerHTML = `
                     <div class="space-y-2">
                         <div class="flex items-start justify-between gap-2">
                             <div>
-                                <span class="text-[10px] font-black px-2 py-0.5 rounded ${tech.level === 'P2' ? 'bg-amber-500 text-tactical-950' : 'bg-slate-700 text-slate-200'}">
-                                    ${tech.level}
+                                <span class="text-[10px] font-black px-2 py-0.5 rounded ${tech.level === 'P2' ? 'bg-amber-500 text-tactical-950' : tech.level === 'Extra' ? 'bg-violet-500/20 text-violet-300 border border-violet-500/40' : 'bg-slate-700 text-slate-200'}">
+                                    ${escapeHtml(tech.code || tech.level)}
                                 </span>
-                                <h3 class="font-bold text-slate-100 text-sm sm:text-base mt-1.5 leading-snug">${tech.name_de}</h3>
-                                <p class="text-[11px] text-slate-500 italic font-mono">${tech.name_en}</p>
+                                ${tech.level === 'Extra' ? '<span class="text-[10px] text-violet-300/80 ml-1">nicht im P1/P2-Lehrplan</span>' : ''}
+                                <h3 class="font-bold text-slate-100 text-sm sm:text-base mt-1.5 leading-snug">${escapeHtml(tech.name_de)}</h3>
+                                <p class="text-[11px] text-slate-500 italic font-mono">${escapeHtml(tech.name_en)}</p>
                             </div>
-                            <button onclick="cycleTechniqueStatus('${tech.id}')" class="text-xs px-2.5 py-1 rounded-lg border font-semibold transition-colors ${statusBadges[tech.status].class}">
-                                ${statusBadges[tech.status].label}
+                            <button type="button" data-id="${escapeHtml(tech.id)}" onclick="cycleTechniqueStatus(this.dataset.id)" class="text-xs px-2.5 py-1 rounded-lg border font-semibold transition-colors shrink-0 ${badge.class}">
+                                ${badge.label}
                             </button>
                         </div>
 
-                        <p class="text-xs text-slate-300 leading-relaxed pt-1">${tech.desc}</p>
+                        <p class="text-xs text-slate-300 leading-relaxed pt-1">${escapeHtml(tech.desc)}</p>
 
                         ${tech.cues && tech.cues.length ? `
                             <div class="bg-tactical-900 p-2.5 rounded-xl border border-slate-800/80 space-y-1">
-                                <span class="text-[10px] font-bold text-amber-500 uppercase tracking-wider block">Biomechanik Cues & Abzüge:</span>
+                                <span class="text-[10px] font-bold text-amber-500 uppercase tracking-wider block">Hinweise (nicht offiziell):</span>
                                 <ul class="list-disc list-inside text-[11px] text-slate-400 space-y-0.5">
-                                    ${tech.cues.map(c => `<li>${c}</li>`).join('')}
+                                    ${tech.cues.map(c => `<li>${escapeHtml(c)}</li>`).join('')}
                                 </ul>
                             </div>
                         ` : ''}
 
                         <div>
-                            <textarea onchange="updateTechniqueNote('${tech.id}', this.value)" rows="1" placeholder="Persönliche Notizen (z.B. Trainer Feedback)..." class="w-full bg-tactical-900 text-xs text-slate-300 border border-slate-800 rounded-lg p-2 focus:outline-none focus:border-amber-500">${tech.notes || ''}</textarea>
+                            <textarea data-id="${escapeHtml(tech.id)}" oninput="scheduleTechniqueNoteSave(this.dataset.id, this.value)" onchange="updateTechniqueNote(this.dataset.id, this.value)" rows="2" placeholder="Persönliche Notizen (z.B. Trainer Feedback)..." class="w-full bg-tactical-900 text-xs text-slate-300 border border-slate-800 rounded-lg p-2 focus:outline-none focus:border-amber-500">${escapeHtml(tech.notes)}</textarea>
                         </div>
                     </div>
 
+                    ${refRows ? `
+                        <div class="pt-2 border-t border-slate-900 text-xs space-y-1.5">
+                            <span class="text-[10px] font-bold text-sky-400 uppercase tracking-wider block">Fremdvideos (nicht offiziell IKMF – kann abweichen)</span>
+                            ${refRows}
+                        </div>` : ''}
+                    ${videoRows ? `<div class="pt-2 border-t border-slate-900 text-xs space-y-1.5">
+                            <span class="text-[10px] font-bold text-amber-500 uppercase tracking-wider block">Meine Videos</span>
+                            ${videoRows}
+                        </div>` : ''}
+
                     <div class="pt-2 flex items-center justify-between border-t border-slate-900 text-xs">
-                        ${tech.youtube ? `
-                            <a href="${tech.youtube}" target="_blank" rel="noopener noreferrer" class="text-amber-400 hover:text-amber-300 flex items-center gap-1 font-semibold">
-                                <i data-lucide="youtube" class="w-4 h-4 text-red-500"></i> YouTube Video
-                            </a>
-                        ` : '<span></span>'}
+                        <button type="button" data-id="${escapeHtml(tech.id)}" onclick="openVideoModal(this.dataset.id)" class="text-slate-400 hover:text-amber-400 font-semibold flex items-center gap-1">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Video
+                        </button>
+                        ${DEFAULT_TECHNIQUE_IDS.includes(tech.id) ? '' : `
+                            <button type="button" data-id="${escapeHtml(tech.id)}" onclick="deleteTechnique(this.dataset.id)" class="text-slate-500 hover:text-red-400 font-semibold">Löschen</button>
+                        `}
                     </div>
                 `;
 
-                container.appendChild(card);
+                frag.appendChild(card);
             });
 
-            lucide.createIcons();
+            container.appendChild(frag);
+            refreshIcons();
         }
 
         function cycleTechniqueStatus(techId) {
@@ -1377,16 +2504,165 @@
             }
         }
 
-        function updateTechniqueNote(techId, text) {
+        /* ---------- Videos pro Technik ---------- */
+        // "2:15" -> 135, "1:02:15" -> 3735, "45" -> 45, leer/ungültig -> 0
+        function parseStartTime(text) {
+            const s = String(text || '').trim();
+            if (!s) return 0;
+            const parts = s.split(':').map(p => parseInt(p, 10));
+            if (parts.some(p => isNaN(p) || p < 0)) return 0;
+            return parts.reduce((total, p) => total * 60 + p, 0);
+        }
+
+        function formatStartTime(secs) {
+            const h = Math.floor(secs / 3600);
+            const m = Math.floor((secs % 3600) / 60);
+            const s = secs % 60;
+            const mmss = `${m}:${String(s).padStart(2, '0')}`;
+            return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : mmss;
+        }
+
+        function isYouTubeUrl(url) {
+            try {
+                const host = new URL(url).hostname.replace(/^www\.|^m\./, '');
+                return host === 'youtube.com' || host === 'youtu.be';
+            } catch (e) { return false; }
+        }
+
+        function extractYouTubeId(url) {
+            try {
+                const u = new URL(safeUrl(url));
+                const host = u.hostname.replace(/^www\.|^m\./, '');
+                if (host === 'youtu.be') {
+                    const id = u.pathname.replace(/^\//, '').split('/')[0];
+                    return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : '';
+                }
+                if (host === 'youtube.com') {
+                    const v = u.searchParams.get('v');
+                    if (v && /^[A-Za-z0-9_-]{11}$/.test(v)) return v;
+                    const match = /\/(?:embed|shorts)\/([A-Za-z0-9_-]{11})/.exec(u.pathname);
+                    if (match) return match[1];
+                }
+            } catch (e) {}
+            return '';
+        }
+
+        function openVideoPlayerModal(ytId, startSecs, title, subtitle, externalUrl) {
+            if (!ytId) return;
+            const start = Number.isFinite(Number(startSecs)) && Number(startSecs) > 0 ? Math.floor(Number(startSecs)) : 0;
+            const embedUrl = `https://www.youtube.com/embed/${encodeURIComponent(ytId)}?rel=0&autoplay=1${start ? `&start=${start}` : ''}`;
+            const fallbackUrl = safeUrl(externalUrl) || `https://www.youtube.com/watch?v=${encodeURIComponent(ytId)}${start ? `&t=${start}s` : ''}`;
+
+            document.getElementById('video-player-title').textContent = title || 'Fokus-Video';
+            document.getElementById('video-player-subtitle').textContent = subtitle || '';
+            document.getElementById('video-player-time-info').textContent = start ? `Startet direkt bei ${formatStartTime(start)}` : 'Direktwiedergabe im Fokus-Player';
+            document.getElementById('video-player-external').href = fallbackUrl;
+            document.getElementById('video-player-iframe').src = embedUrl;
+            document.getElementById('video-player-modal').classList.remove('hidden');
+            refreshIcons();
+        }
+
+        function closeVideoPlayerModal() {
+            const iframe = document.getElementById('video-player-iframe');
+            if (iframe) iframe.src = '';
+            const modal = document.getElementById('video-player-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        // Link mit Sprung zur Startzeit (bei YouTube); andere Seiten ohne Sprung
+        function buildVideoLink(video) {
+            const url = safeUrl(video && video.url);
+            if (!url) return '';
+            if (!video.start || !isYouTubeUrl(url)) return url;
+            const u = new URL(url);
+            u.searchParams.set('t', `${video.start}s`);
+            return u.toString();
+        }
+
+        function openVideoModal(techId) {
             const tech = appState.techniques.find(t => t.id === techId);
-            if (tech) {
+            if (!tech) return;
+            document.getElementById('video-tech-id').value = techId;
+            document.getElementById('video-modal-tech').textContent = `${tech.code ? tech.code + ' – ' : ''}${tech.name_de}`;
+            document.getElementById('video-url').value = '';
+            document.getElementById('video-start').value = '';
+            document.getElementById('video-label').value = '';
+            document.getElementById('video-modal').classList.remove('hidden');
+        }
+
+        function closeVideoModal() {
+            document.getElementById('video-modal').classList.add('hidden');
+        }
+
+        function handleSaveTechniqueVideo(e) {
+            e.preventDefault();
+            const tech = appState.techniques.find(t => t.id === document.getElementById('video-tech-id').value);
+            const url = safeUrl(document.getElementById('video-url').value);
+            if (!tech) return;
+            if (!url) {
+                showToast('Bitte einen Link angeben, der mit http:// oder https:// beginnt.', 'error');
+                return;
+            }
+            if (!Array.isArray(tech.videos)) tech.videos = [];
+            tech.videos.push({
+                url: url,
+                label: document.getElementById('video-label').value.trim(),
+                start: parseStartTime(document.getElementById('video-start').value)
+            });
+            saveAppState();
+            closeVideoModal();
+            renderTechniqueCatalog();
+            showToast('Video gespeichert.', 'success');
+        }
+
+        function removeTechniqueVideo(techId, idx) {
+            const tech = appState.techniques.find(t => t.id === techId);
+            if (!tech || !Array.isArray(tech.videos) || !tech.videos[idx]) return;
+            if (!confirm('Dieses Video aus der Technik entfernen?')) return;
+            tech.videos.splice(idx, 1);
+            saveAppState();
+            renderTechniqueCatalog();
+            showToast('Video entfernt.', 'info');
+        }
+
+        // Nur eigene Techniken und Extras lassen sich löschen, Lehrplan-Techniken nicht
+        function deleteTechnique(techId) {
+            if (DEFAULT_TECHNIQUE_IDS.includes(techId)) return;
+            const tech = appState.techniques.find(t => t.id === techId);
+            if (!tech) return;
+            if (!confirm(`"${tech.name_de}" wirklich löschen? Status und Notizen gehen verloren.`)) return;
+            appState.techniques = appState.techniques.filter(t => t.id !== techId);
+            saveAppState();
+            renderTechniqueCatalog();
+            renderDashboard();
+            showToast('Technik gelöscht.', 'info');
+        }
+
+        function scheduleTechniqueNoteSave(techId, text) {
+            if (noteSaveTimers[techId]) clearTimeout(noteSaveTimers[techId]);
+            noteSaveTimers[techId] = setTimeout(() => {
+                updateTechniqueNote(techId, text);
+                delete noteSaveTimers[techId];
+            }, 300);
+        }
+
+        function updateTechniqueNote(techId, text) {
+            if (noteSaveTimers[techId]) {
+                clearTimeout(noteSaveTimers[techId]);
+                delete noteSaveTimers[techId];
+            }
+            const tech = appState.techniques.find(t => t.id === techId);
+            if (tech && tech.notes !== text) {
                 tech.notes = text;
                 saveAppState();
             }
         }
 
         function openAddTechniqueModal() {
+            const form = document.getElementById('custom-tech-form');
+            if (form) form.reset();
             document.getElementById('tech-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('custom-tech-name')?.focus(), 50);
         }
 
         function closeAddTechniqueModal() {
@@ -1395,21 +2671,32 @@
 
         function handleSaveCustomTechnique(e) {
             e.preventDefault();
-            const name = document.getElementById('custom-tech-name').value;
+            const name = document.getElementById('custom-tech-name').value.trim();
+            if (!name) {
+                showToast('Bitte einen Technik-Namen eingeben.', 'error');
+                return;
+            }
             const level = document.getElementById('custom-tech-level').value;
             const category = document.getElementById('custom-tech-category').value;
-            const desc = document.getElementById('custom-tech-desc').value;
-            const yt = document.getElementById('custom-tech-yt').value;
+            const desc = document.getElementById('custom-tech-desc').value.trim();
+            const ytRaw = document.getElementById('custom-tech-yt').value.trim();
+            const ytSafe = safeUrl(ytRaw);
+            if (ytRaw && !ytSafe) {
+                showToast('Video-Link muss mit http:// oder https:// beginnen.', 'error');
+                return;
+            }
 
             const newTech = {
                 id: 'custom_' + Date.now(),
+                code: '',
                 level: level,
                 category: category,
                 name_de: name,
                 name_en: name,
                 desc: desc || 'Eigene Übung aus dem Training.',
                 cues: ['Saubere Ausführung beachten'],
-                youtube: yt || '',
+                youtube: '',
+                videos: ytSafe ? [{ url: ytSafe, label: '', start: 0 }] : [],
                 status: 1,
                 notes: ''
             };
@@ -1419,34 +2706,83 @@
             closeAddTechniqueModal();
             renderTechniqueCatalog();
             renderDashboard();
+            showToast(`"${name}" zum Katalog hinzugefügt.`, 'success');
         }
 
         /* ----------------------------------------------------
            10. AUGEN-ZU STRESS-DRILL GENERATOR (TTS & WAKE LOCK)
         ---------------------------------------------------- */
+        // cats = passende Werte aus "Angriffs-Kategorie" (strikes, chokes, ground, knife)
+        // Nur Angriffe aus dem P1/P2-Lehrplan; cue = Code aus dem PDF
         const DRILL_ATTACKS = [
-            { name: 'Inside Defense!', cue: 'Simultaner Handfeuer Konter!' },
-            { name: 'Würge von vorne Plucking!', cue: 'Zupfen, Tritt, Konterserie!' },
-            { name: '360-Grad Messer-Abwehr!', cue: 'Unterarm-Schild & Gegenschlag!' },
-            { name: 'Bear Hug von hinten eingeklemmt!', cue: 'Schwerpunkt Tief, Fersenschlag!' },
-            { name: 'Seitwärtshaken Abwehr!', cue: 'Kompakte Deckung & Konter!' },
-            { name: 'Wand-Würge Befreiung!', cue: 'Arm-Schwung & Körperrotation!' },
-            { name: 'Boden-Mount Würge!', cue: 'Bridge & Roll!' }
+            { name: 'Gerader Schlag!', cue: 'Inside Defense mit Konter (P1J / P2E)', cats: ['strikes'] },
+            { name: 'Gerader Schlag – Outside!', cue: 'Outside Defense (P2F2)', cats: ['strikes'] },
+            { name: 'Haken!', cue: 'Outside Defense gegen Haken (P2F1)', cats: ['strikes'] },
+            { name: 'Rundschlag!', cue: '360°-Aussenabwehr (P1I)', cats: ['strikes'] },
+            { name: 'Front Kick!', cue: 'Stopptritt oder Schienbein-Abwehr (P2G)', cats: ['strikes'] },
+            { name: 'Low Kick!', cue: 'Schienbein-Block (P2G4)', cats: ['strikes'] },
+            { name: 'Würgen von vorne!', cue: 'Plucking (P1L1)', cats: ['chokes'] },
+            { name: 'Würgen von der Seite!', cue: 'Plucking (P1L2)', cats: ['chokes'] },
+            { name: 'Würgen von hinten!', cue: 'Plucking (P1L3)', cats: ['chokes'] },
+            { name: 'Headlock seitlich!', cue: 'Befreiung (P1M)', cats: ['chokes'] },
+            { name: 'Arm von hinten am Hals!', cue: 'Befreiung Headlock von hinten (P2I1 / P2I2)', cats: ['chokes'] },
+            { name: 'Hand vor dem Mund!', cue: 'Befreiung von hinten (P2I3)', cats: ['chokes'] },
+            { name: 'Würgen am Boden – Mount!', cue: 'Befreiung aus dem Mount (P2K1)', cats: ['ground'] },
+            { name: 'Würgen am Boden – Seite!', cue: 'Befreiung von der Seite (P1O)', cats: ['ground'] },
+            { name: 'Aufstehen!', cue: 'Aufstehen vom Boden (P1N / P2D1)', cats: ['ground'] },
+            { name: 'Messer-Angriff kreisförmig!', cue: '360°-Aussenabwehr mit Messer (P1I)', cats: ['knife'] },
+            { name: 'Messer von vorne!', cue: 'Messer-Bedrohung mittlere Höhe (P2H1)', cats: ['knife'] },
+            { name: 'Messer von hinten!', cue: 'Messer-Bedrohung mittlere Höhe (P2H2)', cats: ['knife'] },
+            { name: 'Messer von der Seite!', cue: 'Messer-Bedrohung mittlere Höhe (P2H3)', cats: ['knife'] },
+            { name: 'Messer hoch an der Schulter!', cue: 'Messer-Bedrohung hoch (P2H4)', cats: ['knife'] }
         ];
 
+        function getDrillAttackPool() {
+            const cat = document.getElementById('drill-category-setting')?.value || 'all';
+            if (cat === 'all') return DRILL_ATTACKS;
+            const pool = DRILL_ATTACKS.filter(a => a.cats.includes(cat));
+            return pool.length ? pool : DRILL_ATTACKS;
+        }
+
+        function toggleDrillMute() {
+            drillMuted = !drillMuted;
+            const iconWrap = document.getElementById('icon-drill-mute-wrap');
+            const text = document.getElementById('text-drill-mute');
+
+            if (drillMuted && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            if (iconWrap) {
+                iconWrap.className = drillMuted ? 'inline-flex text-slate-500' : 'inline-flex text-emerald-400';
+                iconWrap.innerHTML = `<i data-lucide="${drillMuted ? 'volume-x' : 'volume-2'}" class="w-3.5 h-3.5"></i>`;
+                refreshIcons();
+            }
+            if (text) text.textContent = drillMuted ? 'Stumm' : 'Audio an';
+        }
+
         function speakText(text) {
-            if (!('speechSynthesis' in window)) return;
-            window.speechSynthesis.cancel(); // Stop prior speech
-            const utter = new SpeechSynthesisUtterance(text);
-            utter.lang = 'de-DE';
-            utter.rate = 1.1; // Fast tactical voice
-            utter.pitch = 1.0;
-            window.speechSynthesis.speak(utter);
+            if (drillMuted || !('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel(); // Stop prior speech
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'de-DE';
+                utter.rate = 1.1; // Fast tactical voice
+                utter.pitch = 1.0;
+                const voices = window.speechSynthesis.getVoices();
+                const deVoice = voices.find(v => /^de(-|_|$)/i.test(v.lang));
+                if (deVoice) utter.voice = deVoice;
+                window.speechSynthesis.speak(utter);
+            } catch (e) {}
         }
 
         function startStressDrill() {
             if (drillIsRunning) return;
+            getAudioContext();
             drillIsRunning = true;
+            drillCallCount = 0;
+            lastDrillAttackName = '';
+            const counterEl = document.getElementById('drill-call-counter');
+            if (counterEl) counterEl.textContent = 'Aufrufe: 0';
 
             requestWakeLock();
 
@@ -1456,7 +2792,7 @@
             document.getElementById('btn-drill-stop').classList.remove('opacity-50');
 
             document.getElementById('drill-status-text').textContent = 'DRILL LÄUFT - AUGEN SCHLIESSEN!';
-            document.getElementById('drill-status-text').className = 'text-xs font-bold tracking-widest text-emerald-400 uppercase animate-pulse';
+            document.getElementById('drill-status-text').className = 'text-xs font-bold tracking-widest text-emerald-400 uppercase animate-pulse pt-4';
 
             speakText('Stress Drill gestartet. Augen schliessen!');
             scheduleNextDrillAttack();
@@ -1472,21 +2808,53 @@
             drillIntervalTimeout = setTimeout(() => {
                 if (!drillIsRunning) return;
 
-                const attack = DRILL_ATTACKS[Math.floor(Math.random() * DRILL_ATTACKS.length)];
-                
+                const pool = getDrillAttackPool();
+                const candidates = pool.length > 1 ? pool.filter(a => a.name !== lastDrillAttackName) : pool;
+                const attack = candidates[Math.floor(Math.random() * candidates.length)];
+                lastDrillAttackName = attack.name;
+                drillCallCount++;
+
                 document.getElementById('drill-attack-display').textContent = attack.name;
                 document.getElementById('drill-cue-display').textContent = attack.cue;
+                const counterEl = document.getElementById('drill-call-counter');
+                if (counterEl) counterEl.textContent = `Aufrufe: ${drillCallCount}`;
 
-                playBeep(880, 0.2, 'sawtooth');
-                speakText(attack.name);
+                if (!drillMuted) {
+                    playBeep(880, 0.16, 'triangle', true);
+                    drillSpeakTimeout = setTimeout(() => {
+                        if (drillIsRunning) speakText(attack.name);
+                    }, 220);
+                }
 
                 scheduleNextDrillAttack();
             }, delayMs);
         }
 
+        function triggerSingleStressAttack() {
+            getAudioContext();
+            const pool = getDrillAttackPool();
+            const candidates = pool.length > 1 ? pool.filter(a => a.name !== lastDrillAttackName) : pool;
+            const attack = candidates[Math.floor(Math.random() * candidates.length)];
+            lastDrillAttackName = attack.name;
+            drillCallCount++;
+
+            document.getElementById('drill-attack-display').textContent = attack.name;
+            document.getElementById('drill-cue-display').textContent = attack.cue;
+            const counterEl = document.getElementById('drill-call-counter');
+            if (counterEl) counterEl.textContent = `Aufrufe: ${drillCallCount}`;
+
+            if (!drillMuted) {
+                playBeep(880, 0.16, 'triangle', true);
+                setTimeout(() => speakText(attack.name), 220);
+            }
+        }
+
         function stopStressDrill() {
             drillIsRunning = false;
             if (drillIntervalTimeout) clearTimeout(drillIntervalTimeout);
+            if (drillSpeakTimeout) clearTimeout(drillSpeakTimeout);
+            drillIntervalTimeout = null;
+            drillSpeakTimeout = null;
             if ('speechSynthesis' in window) window.speechSynthesis.cancel();
             releaseWakeLock();
 
@@ -1496,7 +2864,7 @@
             document.getElementById('btn-drill-stop').classList.add('opacity-50');
 
             document.getElementById('drill-status-text').textContent = 'DRILL GESTOPPT';
-            document.getElementById('drill-status-text').className = 'text-xs font-bold tracking-widest text-slate-500 uppercase';
+            document.getElementById('drill-status-text').className = 'text-xs font-bold tracking-widest text-slate-500 uppercase pt-4';
         }
 
         /* ----------------------------------------------------
@@ -1513,29 +2881,55 @@
         function exportDataAsJSON() {
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appState, null, 2));
             const downloadAnchor = document.createElement('a');
-            const todayStr = new Date().toISOString().split('T')[0];
+            const todayStr = formatLocalDate(new Date());
             downloadAnchor.setAttribute("href", dataStr);
             downloadAnchor.setAttribute("download", `ikmf-p2-coach-backup-${todayStr}.json`);
             document.body.appendChild(downloadAnchor);
             downloadAnchor.click();
             downloadAnchor.remove();
+            showToast('JSON-Backup heruntergeladen.', 'success');
         }
 
-        function copyDataToClipboard() {
+        async function copyDataToClipboard() {
             const jsonText = JSON.stringify(appState, null, 2);
-            
-            // Fallback execCommand copy for iOS compatibility inside webviews
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                try {
+                    await navigator.clipboard.writeText(jsonText);
+                    showToast('Backup in die Zwischenablage kopiert!', 'success');
+                    return;
+                } catch (err) {}
+            }
+
+            // Fallback execCommand copy for iOS / file:// compatibility
             const tempTextArea = document.createElement('textarea');
             tempTextArea.value = jsonText;
+            tempTextArea.style.position = 'fixed';
+            tempTextArea.style.opacity = '0';
             document.body.appendChild(tempTextArea);
             tempTextArea.select();
             try {
-                document.execCommand('copy');
-                alert('Backup-Daten erfolgreich in die Zwischenablage kopiert!');
+                const ok = document.execCommand('copy');
+                showToast(ok ? 'Backup in die Zwischenablage kopiert!' : 'Kopieren fehlgeschlagen. Bitte JSON-Datei exportieren.', ok ? 'success' : 'error');
             } catch (err) {
-                alert('Kopieren fehlgeschlagen. Bitte manuell exportieren.');
+                showToast('Kopieren fehlgeschlagen. Bitte JSON-Datei exportieren.', 'error');
             }
             document.body.removeChild(tempTextArea);
+        }
+
+        function applyImportedBackup(parsed) {
+            if (!parsed || !Array.isArray(parsed.techniques) || !parsed.schedule || typeof parsed.schedule !== 'object') {
+                showToast('Ungültiges Backup-Format.', 'error');
+                return false;
+            }
+            normalizeAppState(parsed);
+            saveAppState();
+            closeBackupModal();
+            switchTab(appState.activeTab || 'dashboard');
+            renderDashboard();
+            renderWeeklyPlanner();
+            renderTechniqueCatalog();
+            showToast('Backup erfolgreich importiert!', 'success');
+            return true;
         }
 
         function importDataFromFile(event) {
@@ -1546,39 +2940,31 @@
             reader.onload = function(e) {
                 try {
                     const parsed = JSON.parse(e.target.result);
-                    if (parsed && parsed.techniques && parsed.schedule) {
-                        appState = parsed;
-                        saveAppState();
-                        alert('Backup erfolgreich importiert!');
-                        closeBackupModal();
-                        location.reload();
-                    } else {
-                        alert('Ungültiges Backup-Format.');
-                    }
+                    applyImportedBackup(parsed);
                 } catch(err) {
-                    alert('Fehler beim Lesen der JSON-Datei.');
+                    showToast('Fehler beim Lesen der JSON-Datei.', 'error');
+                } finally {
+                    event.target.value = '';
                 }
             };
             reader.readAsText(file);
         }
 
         function importDataFromText() {
-            const text = document.getElementById('import-text-area').value;
-            if (!text.trim()) return;
+            const area = document.getElementById('import-text-area');
+            const text = area ? area.value : '';
+            if (!text.trim()) {
+                showToast('Bitte zuerst einen JSON-Backup-Code einfügen.', 'warning');
+                return;
+            }
 
             try {
                 const parsed = JSON.parse(text);
-                if (parsed && parsed.techniques && parsed.schedule) {
-                    appState = parsed;
-                    saveAppState();
-                    alert('Backup erfolgreich angewendet!');
-                    closeBackupModal();
-                    location.reload();
-                } else {
-                    alert('Ungültiger Backup-Code.');
+                if (applyImportedBackup(parsed) && area) {
+                    area.value = '';
                 }
             } catch(e) {
-                alert('Syntax-Fehler im JSON-Code.');
+                showToast('Syntax-Fehler im JSON-Code.', 'error');
             }
         }
 
@@ -1590,13 +2976,23 @@
         }
 
         /* ----------------------------------------------------
-           12. APP INITIALIZATION ON LOAD
+           12. APP INITIALIZATION & KEYBOARD SHORTCUTS
         ---------------------------------------------------- */
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeBackupModal();
+                closeAddTechniqueModal();
+                closeVideoModal();
+                closeVideoPlayerModal();
+            }
+        });
+
         window.onload = function() {
             loadAppState();
             switchTab(appState.activeTab || 'dashboard');
-            lucide.createIcons();
-            
+            onTimerDurationChange();
+            refreshIcons();
+
             // Initial Wake lock status check
             if ('wakeLock' in navigator) {
                 updateWakeLockUI(false, 'Bereit');
