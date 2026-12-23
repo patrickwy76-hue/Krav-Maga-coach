@@ -1,14 +1,14 @@
 /* ====================================================
-   IKMF P2 COACH – OPTIONAL GEMINI AI COACH
+   IKMF P1–P5 TECHNIK-APP – OPTIONAL GEMINI KI-COACH
    Privacy-First: API Key stays ONLY in browser localStorage.
-   Works 100% offline with local debrief fallback without a key.
+   Helps explain P1–P5 techniques & biomechanics on demand.
 ==================================================== */
 
 const GEMINI_KEY_STORAGE = 'ikmf_p2_gemini_api_key';
 const GEMINI_MODEL_STORAGE = 'ikmf_p2_gemini_model';
 const DEFAULT_GEMINI_MODEL = 'gemini-3.6-flash';
 
-let activeAiContext = { type: 'debrief', techId: null };
+let activeAiTechId = null;
 
 function getGeminiApiKey() {
     try {
@@ -43,7 +43,7 @@ function updateAiStatusIndicator() {
     if (settingsStatus) {
         settingsStatus.textContent = hasKey
             ? `Aktiv (${getGeminiModel()}) – Key lokal im Browser gespeichert.`
-            : 'Offline-Modus (kein Key gesetzt – lokale Coaching-Auswertung aktiv).';
+            : 'Offline-Modus (kein Key gesetzt – lokale Schritt-Erklärungen aktiv).';
     }
 }
 
@@ -86,7 +86,6 @@ function closeAiCoachModal() {
     document.getElementById('ai-coach-modal').classList.add('hidden');
 }
 
-// Formatiert einfachen Markdown-Text sicher (erst escapeHtml, dann leichte Formatierung)
 function renderSafeCoachMarkdown(text) {
     const escaped = escapeHtml(text || '');
     const lines = escaped.split(/\r?\n/);
@@ -162,110 +161,38 @@ async function callGeminiInteractionsApi(systemInstruction, userPrompt) {
     throw new Error('Keine Textantwort von Gemini erhalten.');
 }
 
-function buildOfflineDebriefHtml() {
-    const last = appState.lastExamResult;
-    const examTechs = appState.techniques.filter(t => t.level !== 'Extra');
-    const gaps = last && Array.isArray(last.items)
-        ? last.items.filter(i => i.status === 0)
-        : examTechs.filter(t => t.status === 0).slice(0, 5);
-    const practice = last && Array.isArray(last.items)
-        ? last.items.filter(i => i.status === 1)
-        : examTechs.filter(t => t.status === 1).slice(0, 5);
-
-    const priorityList = [...gaps, ...practice].slice(0, 5);
-    const listHtml = priorityList.length
-        ? priorityList.map(i => `<li><strong class="text-amber-400">${escapeHtml(i.code || '')}</strong> ${escapeHtml(i.name_de)} <span class="text-slate-500">(${i.status === 0 ? 'Lücke' : 'In Arbeit'})</span></li>`).join('')
-        : '<li>Alle geprüften Techniken sind auf „Prüfungssicher“ – fokus auf Stress-Drills & Tempo!</li>';
-
-    return `
-        <div class="space-y-3 text-xs">
-            <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-amber-300">
-                <strong>Offline-Coach Auswertung</strong> (kein Gemini API-Key aktiv – du kannst jederzeit optional deinen eigenen Key unter <em>KI-Einstellungen</em> hinterlegen).
-            </div>
-            <div>
-                <h4 class="text-sm font-bold text-white mb-1.5">Top-Prioritäten für dein nächstes Training</h4>
-                <ul class="list-disc list-inside space-y-1 text-slate-300">${listHtml}</ul>
-            </div>
-            <div>
-                <h4 class="text-sm font-bold text-white mb-1.5">Empfohlener Ablauf</h4>
-                <ul class="list-disc list-inside space-y-1 text-slate-300">
-                    <li>Starte den <strong>15-Minuten Spontan-Trainer</strong> im Modus <em>„Fokus: Schwachstellen“</em>.</li>
-                    <li>Nimm deine 1–2 unsichersten Techniken kurz im <strong>Video-Studio</strong> auf und prüfe sie in <strong>0.5× Zeitlupe</strong> auf Deckung & Hüftrotation.</li>
-                    <li>Beende die nächste Einheit mit 5 Minuten <strong>Augen-Zu Stress-Drill</strong> (3–7 Sek. Intervall).</li>
-                </ul>
-            </div>
-            <div class="flex flex-wrap gap-2 pt-2">
-                <button type="button" onclick="closeAiCoachModal(); switchTab('dashboard'); document.getElementById('spontan-mode-filter').value='weak'; generateSpontanPlan(false); startSpontanPlanInTimer();" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-tactical-950 font-bold">
-                    15-Min Schwachstellen-Drill starten
-                </button>
-                <button type="button" onclick="closeAiCoachModal(); openAiSettingsModal();" class="px-3 py-2 rounded-xl bg-tactical-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold">
-                    Gemini API-Key einrichten
-                </button>
-            </div>
-        </div>
-    `;
-}
-
-async function openAiExamDebrief() {
-    activeAiContext = { type: 'debrief', techId: null };
-    document.getElementById('ai-coach-title').textContent = 'P2 Prüfungs-Debrief & Trainingsplan';
-    document.getElementById('ai-coach-subtitle').textContent = appState.lastExamResult
-        ? `Letzte Simulation (${appState.lastExamResult.date}) · ${appState.lastExamResult.scorePercent}%`
-        : 'Analyse deines aktuellen Katalog-Fortschritts';
-
-    const quickBtns = document.getElementById('ai-coach-quick-prompts');
-    if (quickBtns) {
-        quickBtns.innerHTML = `
-            <button type="button" onclick="submitAiCoachQuestion('Erstelle mir eine 30-Minuten Solo-Einheit für meine größten Schwachstellen.')" class="px-2.5 py-1 rounded-lg bg-tactical-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-200">30-Min Solo-Einheit</button>
-            <button type="button" onclick="submitAiCoachQuestion('Worauf achten IKMF-Prüfer bei meinen schwächsten Techniken besonders?')" class="px-2.5 py-1 rounded-lg bg-tactical-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-200">Prüfer-Fokus</button>
-            <button type="button" onclick="submitAiCoachQuestion('Wie teile ich die verbleibenden Tage bis zur P2-Prüfung optimal ein?')" class="px-2.5 py-1 rounded-lg bg-tactical-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-200">Restzeit-Plan</button>
-        `;
-    }
-
-    document.getElementById('ai-coach-modal').classList.remove('hidden');
-
-    if (!getGeminiApiKey()) {
-        document.getElementById('ai-coach-output').innerHTML = buildOfflineDebriefHtml();
-        return;
-    }
-
-    await runAiCoachRequest('Analysiere mein letztes Prüfungsergebnis und meinen aktuellen P2-Status. Nenne mir die Top-3 Schwachstellen, konkrete Drills für die nächsten 2 Einheiten (Solo & Partner getrennt) und 1 klaren Prüfungs-Tipp.');
-}
-
 function openAiCoachForTechnique(techId) {
     const tech = appState.techniques.find(t => t.id === techId);
     if (!tech) return;
-    activeAiContext = { type: 'technique', techId: techId };
+    activeAiTechId = techId;
 
-    document.getElementById('ai-coach-title').textContent = `Coach fragen: ${tech.name_de}`;
+    document.getElementById('ai-coach-title').textContent = `Erklärung & Coach: ${tech.name_de}`;
     document.getElementById('ai-coach-subtitle').textContent = `${tech.code ? tech.code + ' · ' : ''}${tech.name_en}`;
 
     const quickBtns = document.getElementById('ai-coach-quick-prompts');
     if (quickBtns) {
         quickBtns.innerHTML = `
-            <button type="button" onclick="submitAiCoachQuestion('Was sind die 3 häufigsten Fehler bei dieser Technik und wie korrigiere ich sie?')" class="px-2.5 py-1 rounded-lg bg-tactical-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-200">Häufige Fehler</button>
-            <button type="button" onclick="submitAiCoachQuestion('Gib mir einen konkreten 5-Minuten Solo-Drill für zuhause für diese Technik.')" class="px-2.5 py-1 rounded-lg bg-tactical-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-200">5-Min Solo-Drill</button>
-            <button type="button" onclick="submitAiCoachQuestion('Wie verbinde ich diese Technik sauber mit Konter und 360-Scan?')" class="px-2.5 py-1 rounded-lg bg-tactical-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-200">Konter & Übergang</button>
+            <button type="button" onclick="submitAiCoachQuestion('Erkläre mir diese Technik Schritt für Schritt in einfacher Sprache.')" class="px-2.5 py-1 rounded-lg bg-tactical-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-200">Schritt für Schritt</button>
+            <button type="button" onclick="submitAiCoachQuestion('Was sind die 3 häufigsten Fehler bei dieser Technik und wie vermeide ich sie?')" class="px-2.5 py-1 rounded-lg bg-tactical-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-200">Häufige Fehler</button>
+            <button type="button" onclick="submitAiCoachQuestion('Wie kann ich diese Technik zuhause oder mit Partner gezielt üben?')" class="px-2.5 py-1 rounded-lg bg-tactical-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-200">Übungstipps</button>
         `;
     }
 
     const steps = getVisualStepsForTechnique(tech);
-    const offlinePreview = `
+    document.getElementById('ai-coach-output').innerHTML = `
         <div class="space-y-3 text-xs">
-            <p class="text-slate-300">Stelle eine Frage zu <strong class="text-white">${escapeHtml(tech.name_de)}</strong> oder wähle einen Schnell-Prompt oben.</p>
-            <div class="bg-tactical-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
+            <div class="bg-tactical-900 border border-slate-800 rounded-xl p-3 space-y-1.5">
                 <span class="text-[10px] font-bold uppercase text-amber-400">Kompakt-Ablauf (Offline-Lernhilfe):</span>
                 ${steps.map(s => `<p class="text-slate-300"><strong class="text-slate-100">${escapeHtml(s.phase)}:</strong> ${escapeHtml(s.text)}</p>`).join('')}
             </div>
             ${!getGeminiApiKey() ? `
                 <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 flex items-center justify-between gap-2">
-                    <span class="text-amber-300">Für individuelle KI-Antworten hinterlege deinen Gemini API-Key lokal im Browser.</span>
+                    <span class="text-amber-300">Für individuelle KI-Erklärungen kannst du optional deinen Gemini API-Key lokal im Browser hinterlegen.</span>
                     <button type="button" onclick="closeAiCoachModal(); openAiSettingsModal();" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-tactical-950 font-bold shrink-0">Key setzen</button>
                 </div>
-            ` : ''}
+            ` : '<p class="text-slate-400">Wähle oben einen Schnell-Prompt oder stelle unten deine eigene Frage.</p>'}
         </div>
     `;
-    document.getElementById('ai-coach-output').innerHTML = offlinePreview;
     document.getElementById('ai-coach-question-input').value = '';
     document.getElementById('ai-coach-modal').classList.remove('hidden');
 }
@@ -285,45 +212,27 @@ async function submitAiCoachQuestion(question) {
         openAiSettingsModal();
         return;
     }
-    await runAiCoachRequest(question);
-}
 
-async function runAiCoachRequest(userQuestion) {
     const outEl = document.getElementById('ai-coach-output');
     if (outEl) {
         outEl.innerHTML = `
             <div class="flex items-center gap-2 text-xs text-amber-400 py-6 justify-center">
                 <span class="w-3 h-3 rounded-full bg-amber-400 animate-ping"></span>
-                <span>Virtual Coach analysiert...</span>
+                <span>Coach erstellt Erklärung...</span>
             </div>
         `;
     }
 
+    const tech = appState.techniques.find(t => t.id === activeAiTechId);
     const systemInstruction = [
-        'Du bist ein erfahrener, präziser Krav-Maga-Trainingspartner und virtueller Coach für die Vorbereitung auf die IKMF Practitioner Level 2 (P2) Prüfung.',
-        'Antworte immer auf Deutsch, strukturiert, knapp und praxisnah (Stichpunkte, klare Biomechanik, konkrete Drills).',
-        'Wichtiger Sicherheitshinweis: Bei Messer-/Waffen- und Partner-Techniken erinnere kurz an Trainingswaffen und Trainer-Korrektur im Verein, da Details im IKMF-Verband vom Instructor geprüft werden.'
+        'Du bist ein präziser Krav-Maga-Coach für die IKMF-Stufen P1 bis P5.',
+        'Antworte immer auf Deutsch, klar strukturiert, knapp und praxisnah (Stichpunkte, saubere Biomechanik, konkrete Hinweise).',
+        'Bei Waffen- und Partnertechniken weise kurz auf Trainingswaffen und Instructor-Korrektur hin.'
     ].join(' ');
 
-    let contextBlock = '';
-    if (activeAiContext.type === 'technique' && activeAiContext.techId) {
-        const tech = appState.techniques.find(t => t.id === activeAiContext.techId);
-        if (tech) {
-            const statusText = ['Nicht geübt', 'In Arbeit', 'Prüfungssicher'][tech.status] || 'Unbekannt';
-            contextBlock = `Technik: ${tech.code || tech.level} – ${tech.name_de} (${tech.name_en})\nBeschreibung: ${tech.desc}\nAktueller Status: ${statusText}\nPersönliche Trainer-Notizen: ${tech.notes || 'Keine'}\n\nFrage des Trainierenden: ${userQuestion}`;
-        }
-    } else {
-        const examTechs = appState.techniques.filter(t => t.level !== 'Extra');
-        const gaps = examTechs.filter(t => t.status === 0).map(t => `${t.code} ${t.name_de}`).slice(0, 10);
-        const inWork = examTechs.filter(t => t.status === 1).map(t => `${t.code} ${t.name_de}`).slice(0, 10);
-        const masteredCount = examTechs.filter(t => t.status === 2).length;
-        const last = appState.lastExamResult;
-        const examSummary = last
-            ? `Letzte Prüfungssimulation (${last.date}, Modus: ${last.mode}, Score: ${last.scorePercent}%): ${last.masteredCount} sicher, ${last.practiceCount} üben, ${last.gapCount} Lücke. Schwache Techniken aus Simulation: ${(last.items || []).filter(i => i.status < 2).map(i => `${i.code} ${i.name_de}`).join(', ') || 'keine'}.`
-            : 'Noch keine Prüfungssimulation absolviert.';
-
-        contextBlock = `Prüfungsdatum: ${appState.examDate}\nFortschritt: ${masteredCount} von ${examTechs.length} Techniken prüfungssicher, ${appState.completedLogsCount} geloggte Einheiten.\nNicht geübt (Auszug): ${gaps.join(', ') || 'keine'}\nIn Arbeit (Auszug): ${inWork.join(', ') || 'keine'}\n${examSummary}\n\nAnfrage: ${userQuestion}`;
-    }
+    const contextBlock = tech
+        ? `Stufe: ${tech.level}\nCode: ${tech.code || '-'}\nTechnik (DE): ${tech.name_de}\nOffizieller Lehrplan (EN): ${tech.name_en}\nKurzbeschreibung: ${tech.desc}\nPersönliche Notizen: ${tech.notes || 'Keine'}\n\nFrage: ${question}`
+        : question;
 
     try {
         const answer = await callGeminiInteractionsApi(systemInstruction, contextBlock);
@@ -336,7 +245,7 @@ async function runAiCoachRequest(userQuestion) {
                 <div class="bg-red-500/10 border border-red-500/40 rounded-xl p-4 text-xs text-red-300 space-y-2">
                     <p class="font-bold">Gemini-Anfrage fehlgeschlagen</p>
                     <p class="font-mono text-[11px] break-all">${escapeHtml(err.message || 'Unbekannter Fehler')}</p>
-                    <p class="text-slate-400">Prüfe deine Internetverbindung, deinen API-Key oder wähle ein anderes Modell in den KI-Einstellungen.</p>
+                    <p class="text-slate-400">Prüfe deine Internetverbindung, deinen API-Key oder das ausgewählte Modell.</p>
                 </div>
             `;
         }

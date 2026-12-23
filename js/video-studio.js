@@ -77,7 +77,7 @@ async function refreshLocalVideoIndex() {
 
 async function initVideoStudioStore() {
     await refreshLocalVideoIndex();
-    if (typeof renderTechniqueCatalog === 'function' && appState && appState.activeTab === 'catalog') {
+    if (typeof renderTechniqueCatalog === 'function') {
         renderTechniqueCatalog();
     }
 }

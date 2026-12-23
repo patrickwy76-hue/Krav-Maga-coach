@@ -3,18 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>IKMF P2 Coach - Virtual Krav Maga Coach</title>
+    <title>IKMF Krav Maga P1–P5 – Techniken & Videos</title>
 
     <!-- PWA & Mobile Web App Meta Tags -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="P2 Coach">
+    <meta name="apple-mobile-web-app-title" content="IKMF P1–P5">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#0f172a">
 
     <!-- SVG Favicon & Apple Touch Icon -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230f172a'/><polygon points='50,15 85,35 85,75 50,95 15,75 15,35' fill='%23f59e0b' stroke='%23d97706' stroke-width='4'/><text x='50' y='63' font-family='sans-serif' font-weight='900' font-size='32' fill='%230f172a' text-anchor='middle'>P2</text></svg>">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230f172a'/><polygon points='50,15 85,35 85,75 50,95 15,75 15,35' fill='%23f59e0b'/><text x='50' y='63' font-family='sans-serif' font-weight='900' font-size='32' fill='%230f172a' text-anchor='middle'>P2</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230f172a'/><polygon points='50,15 85,35 85,75 50,95 15,75 15,35' fill='%23f59e0b' stroke='%23d97706' stroke-width='4'/><text x='50' y='63' font-family='sans-serif' font-weight='900' font-size='26' fill='%230f172a' text-anchor='middle'>P1-5</text></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230f172a'/><polygon points='50,15 85,35 85,75 50,95 15,75 15,35' fill='%23f59e0b'/><text x='50' y='63' font-family='sans-serif' font-weight='900' font-size='26' fill='%230f172a' text-anchor='middle'>P1-5</text></svg>">
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -29,10 +29,7 @@
                             900: '#0f172a',
                             800: '#1e293b',
                             700: '#334155',
-                            accent: '#f59e0b',
-                            accentHover: '#d97706',
-                            emerald: '#10b981',
-                            red: '#ef4444'
+                            accent: '#f59e0b'
                         }
                     },
                     fontFamily: {
@@ -51,659 +48,82 @@
         ::-webkit-scrollbar-track { background: #0f172a; }
         ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
-        .tap-highlight-transparent { -webkit-tap-highlight-color: transparent; }
-        .safe-area-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
         .safe-area-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
-
-        @keyframes pulse-gold {
-            0%, 100% { box-shadow: 0 0 15px rgba(245, 158, 11, 0.2); }
-            50% { box-shadow: 0 0 25px rgba(245, 158, 11, 0.6); }
-        }
-        .pulse-gold-glow { animation: pulse-gold 3s infinite; }
+        .safe-area-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
     </style>
 </head>
-<body class="bg-tactical-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-amber-500 selection:text-slate-950 pb-20 md:pb-6">
+<body class="bg-tactical-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-amber-500 selection:text-slate-950 safe-area-bottom">
 
     <!-- Hidden native camera/gallery file picker for Local Video Studio -->
     <input type="file" id="local-video-file-input" accept="video/*" class="hidden" onchange="handleLocalVideoFileSelected(event)">
 
-    <!-- HEADER & TOP NAVIGATION -->
-    <header class="bg-tactical-900 border-b border-tactical-700 sticky top-0 z-40 safe-area-top shadow-lg">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-            <!-- App Logo & Title -->
+    <!-- CLEAN HEADER -->
+    <header class="bg-tactical-900/95 backdrop-blur border-b border-slate-800 sticky top-0 z-40 safe-area-top shadow-lg">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             <div class="flex items-center space-x-3 min-w-0">
-                <div class="w-10 h-10 rounded-lg bg-amber-500 text-tactical-950 flex items-center justify-center font-black text-xl shadow-md shadow-amber-500/20 border border-amber-400 shrink-0">
-                    P2
+                <div class="w-10 h-10 rounded-xl bg-amber-500 text-tactical-950 flex items-center justify-center font-black text-xs tracking-tight shadow-md shadow-amber-500/20 border border-amber-400 shrink-0">
+                    P1–P5
                 </div>
                 <div class="min-w-0">
-                    <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-white flex items-center gap-2">
-                        <span class="truncate">IKMF P2 Coach</span>
-                        <span class="text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30 hidden sm:inline">VIRTUAL COACH</span>
-                    </h1>
-                    <p class="text-xs text-slate-400 hidden sm:block">Krav Maga Practitioner 2 Preparation & Video Studio</p>
+                    <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-white truncate">IKMF Krav Maga Techniken</h1>
+                    <p class="text-[11px] sm:text-xs text-slate-400 truncate">Lehrplan P1–P5 (2026) · Erklärungen & Referenz-Videos</p>
                 </div>
             </div>
 
-            <!-- Top Header Action Controls -->
-            <div class="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
-                <!-- Days to Exam Badge -->
-                <button type="button" id="header-countdown-badge" class="bg-tactical-800 border border-slate-700 px-2.5 sm:px-3 py-1.5 rounded-lg flex items-center space-x-1.5 text-xs font-medium cursor-pointer hover:border-amber-500 transition-colors" onclick="switchTab('dashboard')" title="Zum Dashboard & Prüfungs-Countdown">
-                    <i data-lucide="shield-alert" class="w-4 h-4 text-amber-500"></i>
-                    <span id="header-days-count" class="text-amber-400 font-bold">-- Tage</span>
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button type="button" onclick="openAddTechniqueModal()" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-tactical-950 font-bold text-xs flex items-center gap-1 transition-colors">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Eigene Technik</span>
                 </button>
-
-                <!-- Optional Gemini AI Settings Button -->
-                <button type="button" onclick="openAiSettingsModal()" title="Optionaler Gemini KI-Coach Einstellungen" class="px-2.5 py-1.5 rounded-lg bg-tactical-800 border border-slate-700 hover:border-amber-500/60 flex items-center space-x-1.5 text-xs text-slate-300 transition-colors">
+                <button type="button" onclick="openAiSettingsModal()" title="Optionaler Gemini KI-Coach" class="px-2.5 py-1.5 rounded-lg bg-tactical-800 border border-slate-700 hover:border-amber-500/60 flex items-center gap-1.5 text-xs text-slate-300 transition-colors">
                     <span id="ai-header-dot" class="w-2 h-2 rounded-full bg-slate-500 inline-block"></span>
                     <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
                     <span id="ai-header-text" class="hidden md:inline">KI (Aus)</span>
                 </button>
-
-                <!-- Wake Lock Toggle Indicator -->
-                <button type="button" id="wakelock-btn" onclick="toggleWakeLockManual()" title="Bildschirm-Standby verhindern (Wake-Lock)" class="px-2.5 py-1.5 rounded-lg bg-tactical-800 border border-slate-700 hover:border-slate-500 flex items-center space-x-1.5 text-xs transition-colors">
-                    <span id="wakelock-icon-wrap" class="inline-flex text-slate-400"><i data-lucide="smartphone" class="w-4 h-4"></i></span>
-                    <span id="wakelock-text" class="hidden lg:inline text-slate-400">Wake-Lock</span>
-                </button>
-
-                <!-- Backup & Sync Button -->
-                <button type="button" onclick="openBackupModal()" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-400 hover:bg-amber-500/20 flex items-center space-x-1.5 text-xs font-medium transition-colors">
-                    <i data-lucide="database" class="w-4 h-4"></i>
+                <button type="button" onclick="openBackupModal()" title="Notizen & Video-Links sichern" class="px-2.5 py-1.5 rounded-lg bg-tactical-800 border border-slate-700 hover:border-slate-500 text-slate-300 text-xs flex items-center gap-1.5 transition-colors">
+                    <i data-lucide="database" class="w-4 h-4 text-amber-400"></i>
                     <span class="hidden sm:inline">Backup</span>
                 </button>
             </div>
         </div>
-
-        <!-- Desktop Navigation Tabs -->
-        <nav class="hidden md:flex max-w-7xl mx-auto px-4 space-x-1 border-t border-slate-800/80 pt-1 text-sm font-medium text-slate-400 overflow-x-auto">
-            <button type="button" onclick="switchTab('dashboard')" id="nav-desk-dashboard" class="tab-desk-btn px-3.5 py-2 border-b-2 border-amber-500 text-amber-400 flex items-center gap-2 whitespace-nowrap">
-                <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
-            </button>
-            <button type="button" onclick="switchTab('planner')" id="nav-desk-planner" class="tab-desk-btn px-3.5 py-2 border-b-2 border-transparent hover:text-slate-200 flex items-center gap-2 whitespace-nowrap">
-                <i data-lucide="calendar" class="w-4 h-4"></i> Wochenplan
-            </button>
-            <button type="button" onclick="switchTab('timer')" id="nav-desk-timer" class="tab-desk-btn px-3.5 py-2 border-b-2 border-transparent hover:text-slate-200 flex items-center gap-2 whitespace-nowrap">
-                <i data-lucide="timer" class="w-4 h-4"></i> Intervall-Timer
-            </button>
-            <button type="button" onclick="switchTab('exam')" id="nav-desk-exam" class="tab-desk-btn px-3.5 py-2 border-b-2 border-transparent hover:text-slate-200 flex items-center gap-2 whitespace-nowrap">
-                <i data-lucide="award" class="w-4 h-4"></i> Prüfungssimulation
-            </button>
-            <button type="button" onclick="switchTab('catalog')" id="nav-desk-catalog" class="tab-desk-btn px-3.5 py-2 border-b-2 border-transparent hover:text-slate-200 flex items-center gap-2 whitespace-nowrap">
-                <i data-lucide="book-open" class="w-4 h-4"></i> Technik & Videos
-            </button>
-            <button type="button" onclick="switchTab('drill')" id="nav-desk-drill" class="tab-desk-btn px-3.5 py-2 border-b-2 border-transparent hover:text-slate-200 flex items-center gap-2 whitespace-nowrap">
-                <i data-lucide="zap" class="w-4 h-4"></i> Stress-Drill
-            </button>
-        </nav>
     </header>
 
-    <!-- MAIN CONTENT AREA -->
-    <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-grow">
+    <!-- MAIN CONTENT: P1–P5 TECHNIQUE BROWSER -->
+    <main class="max-w-6xl mx-auto w-full px-4 py-5 flex-grow space-y-4">
 
-        <!-- TAB 1: DASHBOARD -->
-        <section id="tab-dashboard" class="tab-content space-y-6">
-            <!-- Top Alert / Exam Target Card -->
-            <div class="bg-gradient-to-r from-tactical-900 via-slate-900 to-tactical-800 border border-tactical-700 rounded-2xl p-5 md:p-6 shadow-xl relative overflow-hidden pulse-gold-glow">
-                <div class="absolute -right-10 -bottom-10 w-44 h-44 bg-amber-500/5 rounded-full blur-2xl pointer-events-none"></div>
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
-                    <div class="space-y-2">
-                        <div class="inline-flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-amber-400 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/20">
-                            <i data-lucide="target" class="w-3.5 h-3.5"></i>
-                            <span>Ziel-Prüfung IKMF P2</span>
-                        </div>
-                        <h2 class="text-2xl md:text-3xl font-extrabold text-white">Vorbereitungs-Status & Countdown</h2>
-                        <p class="text-slate-400 text-sm max-w-xl">Verfolge deinen Fortschritt, simuliere echte P2-Prüfungen und nutze eigene Referenz-Clips im Offline Video-Studio.</p>
-                        <div class="flex flex-wrap gap-2 pt-1">
-                            <button type="button" onclick="switchTab('exam')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-tactical-950 font-bold text-xs flex items-center gap-1.5 shadow-md transition-colors">
-                                <i data-lucide="award" class="w-4 h-4"></i> P2 Prüfungssimulation starten
-                            </button>
-                            <button type="button" onclick="openAiExamDebrief()" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-slate-700 border border-amber-500/30 text-amber-300 font-semibold text-xs flex items-center gap-1.5 transition-colors">
-                                <i data-lucide="sparkles" class="w-4 h-4"></i> Coach-Auswertung öffnen
-                            </button>
-                        </div>
-                    </div>
+        <!-- LEVEL SELECTION PILLS (P1 - P5) -->
+        <div id="level-pills-bar" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
 
-                    <!-- Exam Date Selector Box -->
-                    <div class="bg-tactical-950/80 border border-slate-700/80 rounded-xl p-4 flex flex-col space-y-3 min-w-[260px]">
-                        <label for="exam-date-picker" class="text-xs font-semibold text-slate-300 flex items-center justify-between">
-                            <span>Prüfungsdatum wählen:</span>
-                            <i data-lucide="calendar-days" class="w-4 h-4 text-amber-500"></i>
-                        </label>
-                        <input type="date" id="exam-date-picker" onchange="updateExamDate(this.value)" class="bg-tactical-800 text-amber-400 font-bold border border-slate-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-500">
-                        <div class="grid grid-cols-3 gap-1.5 pt-1">
-                            <button type="button" onclick="addMonthsToExam(1)" class="px-2 py-1 bg-tactical-800 hover:bg-slate-700 border border-slate-700 rounded text-xs text-slate-300 font-medium transition-colors">+1 Mon</button>
-                            <button type="button" onclick="addMonthsToExam(3)" class="px-2 py-1 bg-tactical-800 hover:bg-slate-700 border border-slate-700 rounded text-xs text-slate-300 font-medium transition-colors">+3 Mon</button>
-                            <button type="button" onclick="addMonthsToExam(6)" class="px-2 py-1 bg-tactical-800 hover:bg-slate-700 border border-slate-700 rounded text-xs text-slate-300 font-medium transition-colors">+6 Mon</button>
-                        </div>
-                    </div>
+        <!-- SEARCH & CATEGORY FILTER BAR -->
+        <div class="bg-tactical-900 border border-slate-800 rounded-2xl p-3.5 sm:p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <div class="relative flex-grow">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                    <input type="text" id="catalog-search" oninput="debouncedRenderCatalog()" placeholder="Technik, Code oder Notiz suchen (z.B. Inside Defense, P3D, Bear Hug, Messer...)" class="w-full bg-tactical-950 text-slate-200 border border-slate-700 rounded-xl pl-9 pr-4 py-2 text-xs sm:text-sm focus:outline-none focus:border-amber-500">
                 </div>
 
-                <!-- KPI Metric Grid -->
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-6 border-t border-slate-800">
-                    <div class="bg-tactical-950/50 p-4 rounded-xl border border-slate-800">
-                        <span class="text-xs text-slate-400 block font-medium">Verbleibende Zeit</span>
-                        <div class="flex items-baseline space-x-1 mt-1">
-                            <span id="dash-days-left" class="text-2xl font-black text-amber-400">0</span>
-                            <span class="text-xs text-slate-400">Tage</span>
-                        </div>
-                        <span id="dash-weeks-left" class="text-[11px] text-slate-500 block mt-0.5">0 Wochen</span>
-                    </div>
-
-                    <div class="bg-tactical-950/50 p-4 rounded-xl border border-slate-800">
-                        <span class="text-xs text-slate-400 block font-medium">Restliche Einheiten</span>
-                        <div class="flex items-baseline space-x-1 mt-1">
-                            <span id="dash-sessions-left" class="text-2xl font-black text-emerald-400">0</span>
-                            <span class="text-xs text-slate-400">Einheiten</span>
-                        </div>
-                        <span class="text-[11px] text-slate-500 block mt-0.5">Lt. Wochenplan</span>
-                    </div>
-
-                    <div class="bg-tactical-950/50 p-4 rounded-xl border border-slate-800">
-                        <span class="text-xs text-slate-400 block font-medium">Technik-Meisterschaft</span>
-                        <div class="flex items-baseline space-x-1 mt-1">
-                            <span id="dash-technique-percent" class="text-2xl font-black text-amber-400">0%</span>
-                        </div>
-                        <span id="dash-technique-count" class="text-[11px] text-slate-500 block mt-0.5">0 von 0 sicher</span>
-                    </div>
-
-                    <div class="bg-tactical-950/50 p-4 rounded-xl border border-slate-800">
-                        <span class="text-xs text-slate-400 block font-medium">P2 Readiness Score</span>
-                        <div class="flex items-baseline space-x-1 mt-1">
-                            <span id="dash-readiness-score" class="text-2xl font-black text-emerald-400">0%</span>
-                        </div>
-                        <span id="dash-readiness-rank" class="text-[11px] text-amber-400/90 font-semibold block mt-0.5">P1 Basis</span>
-                        <span id="dash-logs-count" class="text-[10px] text-slate-500 block mt-0.5">0 / 30 Einheiten geloggt</span>
-                    </div>
-                </div>
+                <select id="catalog-category-filter" onchange="renderTechniqueCatalog()" aria-label="Kategorie filtern" class="bg-tactical-950 text-slate-200 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-amber-500">
+                    <option value="all">Alle Kategorien</option>
+                    <option value="striking">Stellungen, Schläge & Tritte</option>
+                    <option value="defense">Abwehr (Schläge & Tritte)</option>
+                    <option value="release">Befreiungen, Griffe & Boden</option>
+                    <option value="weapon">Messer, Stock & Gegenstände</option>
+                    <option value="falls">Fallen, Rollen & Aufstehen</option>
+                    <option value="tactics">Taktik, Kampfspiele & Fitness</option>
+                </select>
             </div>
 
-            <!-- Roadmap & Phase Tracker -->
-            <div class="bg-tactical-900 border border-tactical-700 rounded-2xl p-5 md:p-6 shadow-md space-y-4">
-                <div class="flex items-center justify-between">
-                    <h3 class="font-bold text-slate-100 flex items-center gap-2 text-lg">
-                        <i data-lucide="map" class="w-5 h-5 text-amber-500"></i>
-                        Dynamische 4-Phasen P2 Roadmap
-                    </h3>
-                    <span id="dash-current-phase-badge" class="text-xs font-bold px-2.5 py-1 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30">Phase 1</span>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-3 pt-2" id="roadmap-phases-container"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                <div id="catalog-summary" class="flex items-center gap-3"></div>
+                <label class="inline-flex items-center gap-2 cursor-pointer text-slate-300 select-none">
+                    <input type="checkbox" id="catalog-video-only" onchange="renderTechniqueCatalog()" class="rounded border-slate-600 bg-tactical-950 text-amber-500 focus:ring-amber-500">
+                    <span>Nur Techniken mit Video</span>
+                </label>
             </div>
+        </div>
 
-            <!-- Visuelles Wochen-Barometer -->
-            <div class="bg-tactical-900 border border-tactical-700 rounded-2xl p-5 md:p-6 shadow-md space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                        <h3 class="font-bold text-slate-100 flex items-center gap-2 text-lg">
-                            <i data-lucide="activity" class="w-5 h-5 text-emerald-400"></i>
-                            Wochen-Barometer
-                            <span id="barometer-week-label" class="text-xs font-mono text-slate-400 font-normal">(KW --)</span>
-                        </h3>
-                        <p id="barometer-status-text" class="text-xs text-slate-400">Absolvierte vs. geplante Einheiten dieser Woche.</p>
-                    </div>
-                    <div class="flex items-center gap-2 self-start sm:self-auto">
-                        <span id="barometer-count-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30">0 / 4 Einheiten</span>
-                    </div>
-                </div>
-
-                <div class="space-y-1.5">
-                    <div class="w-full bg-tactical-950 rounded-full h-3.5 overflow-hidden border border-slate-800">
-                        <div id="barometer-progress-bar" class="bg-gradient-to-r from-amber-500 to-emerald-400 h-full w-0 transition-all duration-500 rounded-full"></div>
-                    </div>
-                </div>
-
-                <div id="barometer-days-strip" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
-
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80 text-xs">
-                    <div class="flex items-center gap-3 text-[11px] text-slate-400">
-                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Absolviert</span>
-                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> Geplant</span>
-                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-700 inline-block"></span> Ruhetag</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button type="button" id="btn-undo-log" onclick="undoLastWorkoutLog()" class="hidden px-2.5 py-1.5 rounded-lg bg-tactical-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-medium transition-colors flex items-center gap-1">
-                            <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
-                            <span>Letzte rückgängig</span>
-                        </button>
-                        <button type="button" onclick="quickLogTodayWorkout()" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold transition-colors flex items-center gap-1.5">
-                            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-                            <span>Einheit heute loggen</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Two Column Dashboard Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="bg-tactical-900 border border-tactical-700 rounded-2xl p-5 shadow-md flex flex-col justify-between">
-                    <div class="space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                                <i data-lucide="calendar-clock" class="w-4 h-4 text-amber-500"></i>
-                                Nächste geplante Einheit
-                            </span>
-                            <span id="next-workout-day-badge" class="text-xs bg-slate-800 text-slate-300 font-semibold px-2 py-0.5 rounded">Heute</span>
-                        </div>
-                        <h4 id="next-workout-title" class="text-xl font-bold text-white">Technik & Biomechanik</h4>
-                        <p id="next-workout-desc" class="text-sm text-slate-400">Focus auf Inside Defense & simultane Konter im Stand.</p>
-                        <div class="flex items-center space-x-4 text-xs text-slate-300 pt-1">
-                            <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5 text-amber-500"></i> <span id="next-workout-time">18:00 Uhr</span></span>
-                            <span class="flex items-center gap-1"><i data-lucide="timer" class="w-3.5 h-3.5 text-amber-500"></i> <span id="next-workout-duration">30 Min</span></span>
-                        </div>
-                    </div>
-                    <button type="button" id="btn-start-next-workout" onclick="startWorkoutFromDashboard()" class="mt-5 w-full bg-amber-500 hover:bg-amber-600 text-tactical-950 font-bold py-3 px-4 rounded-xl flex items-center justify-center space-x-2 shadow-lg shadow-amber-500/20 transition-all">
-                        <i data-lucide="play" class="w-5 h-5 fill-current"></i>
-                        <span>Im Timer starten</span>
-                    </button>
-                </div>
-
-                <div class="bg-tactical-900 border border-tactical-700 rounded-2xl p-5 shadow-md space-y-4">
-                    <div class="flex items-center justify-between gap-2">
-                        <h3 class="font-bold text-slate-100 flex items-center gap-2">
-                            <i data-lucide="clipboard-check" class="w-5 h-5 text-emerald-400"></i>
-                            IKMF Prüfer-Checkliste (Self-Assessment)
-                        </h3>
-                        <span id="checklist-progress-badge" class="text-xs font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 shrink-0">0 / 4</span>
-                    </div>
-                    <div class="space-y-2.5 text-xs sm:text-sm" id="examiner-checklist"></div>
-                </div>
-            </div>
-
-            <!-- 15-Minuten Spontan-Trainer -->
-            <div class="bg-tactical-900 border border-tactical-700 rounded-2xl p-5 md:p-6 shadow-md space-y-4">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                    <div>
-                        <div class="inline-flex items-center space-x-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-full border border-amber-500/20 mb-1.5">
-                            <i data-lucide="shuffle" class="w-3 h-3"></i>
-                            <span>Zufalls-Generator · 5 × 3 Min</span>
-                        </div>
-                        <h3 class="font-bold text-slate-100 text-lg flex items-center gap-2">
-                            15-Minuten Spontan-Trainer
-                        </h3>
-                        <p class="text-xs text-slate-400">Wenig Zeit? Generiere sofort 5 gezielte Runden aus dem IKMF P1/P2-Lehrplan und starte direkt im Timer.</p>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-2">
-                        <select id="spontan-mode-filter" onchange="generateSpontanPlan()" aria-label="Fokus für Spontan-Trainer" class="bg-tactical-950 text-slate-200 border border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:border-amber-500">
-                            <option value="weak">Fokus: Schwachstellen</option>
-                            <option value="all">Alle P1 & P2 Techniken</option>
-                            <option value="p2">Nur P2 Prüfungsstoff</option>
-                            <option value="solo">Solo-Training (ohne Partner)</option>
-                        </select>
-                        <button type="button" onclick="generateSpontanPlan()" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-colors">
-                            <i data-lucide="dices" class="w-4 h-4 text-amber-400"></i>
-                            <span>Neu würfeln</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div id="spontan-plan-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
-
-                <button type="button" onclick="startSpontanPlanInTimer()" class="w-full bg-amber-500 hover:bg-amber-600 text-tactical-950 font-bold py-3 px-4 rounded-xl flex items-center justify-center space-x-2 shadow-lg shadow-amber-500/20 transition-all text-sm">
-                    <i data-lucide="zap" class="w-4 h-4 fill-current"></i>
-                    <span>Diesen 15-Min Spontan-Plan im Timer starten</span>
-                </button>
-            </div>
-        </section>
-
-        <!-- TAB 2: FLEXIBLER WOCHENPLAN -->
-        <section id="tab-planner" class="tab-content space-y-6 hidden">
-            <div class="bg-tactical-900 border border-tactical-700 rounded-2xl p-5 md:p-6 shadow-md space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                        <h2 class="text-xl font-bold text-white flex items-center gap-2">
-                            <i data-lucide="calendar" class="w-5 h-5 text-amber-500"></i>
-                            Wochenplaner (Montag – Sonntag)
-                        </h2>
-                        <p class="text-xs text-slate-400">Passe deine Trainingszeiten an deinen Alltag an. Aktive Tage fliessen direkt in den Prüfungs-Countdown ein.</p>
-                    </div>
-                    <button type="button" onclick="resetWeeklyPlanner()" class="px-3 py-1.5 rounded-lg bg-tactical-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-medium transition-colors flex items-center gap-1.5 self-start sm:self-auto">
-                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Standard wiederherstellen
-                    </button>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-2" id="planner-days-container"></div>
-            </div>
-        </section>
-
-        <!-- TAB 3: INTERAKTIVER INTERVALL-TIMER -->
-        <section id="tab-timer" class="tab-content space-y-6 hidden">
-            <div class="bg-tactical-900 border border-tactical-700 rounded-2xl p-5 md:p-8 shadow-xl max-w-3xl mx-auto space-y-6">
-                <div class="space-y-3">
-                    <label class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Trainingstemplate / Intervallmodus</label>
-                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="timer-presets-grid">
-                        <button type="button" onclick="selectTimerPreset('technik')" id="preset-technik" class="timer-preset-btn p-3 rounded-xl border border-amber-500 bg-amber-500/10 text-amber-400 text-left text-xs font-bold transition-all">Technik & Biomechanik</button>
-                        <button type="button" onclick="selectTimerPreset('kombis')" id="preset-kombis" class="timer-preset-btn p-3 rounded-xl border border-slate-700 bg-tactical-800 text-slate-300 text-left text-xs font-bold hover:border-slate-500 transition-all">Kombis & Flow</button>
-                        <button type="button" onclick="selectTimerPreset('stress')" id="preset-stress" class="timer-preset-btn p-3 rounded-xl border border-slate-700 bg-tactical-800 text-slate-300 text-left text-xs font-bold hover:border-slate-500 transition-all">Stress & Kondition</button>
-                        <button type="button" onclick="selectTimerPreset('express')" id="preset-express" class="timer-preset-btn p-3 rounded-xl border border-slate-700 bg-tactical-800 text-slate-300 text-left text-xs font-bold hover:border-slate-500 transition-all">10-Min Express</button>
-                        <button type="button" onclick="selectTimerPreset('spontan')" id="preset-spontan" class="timer-preset-btn p-3 rounded-xl border border-slate-700 bg-tactical-800 text-slate-300 text-left text-xs font-bold hover:border-slate-500 transition-all col-span-2 sm:col-span-1">15-Min Spontan</button>
-                    </div>
-                </div>
-
-                <div class="flex flex-wrap items-center justify-between gap-4 bg-tactical-950 p-4 rounded-xl border border-slate-800">
-                    <div class="flex flex-wrap items-center gap-3">
-                        <div class="flex items-center space-x-2">
-                            <label for="timer-total-mins" class="text-xs font-medium text-slate-300">Gesamtdauer:</label>
-                            <select id="timer-total-mins" onchange="onTimerDurationChange()" class="bg-tactical-800 text-amber-400 font-bold border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-amber-500">
-                                <option value="10">10 Minuten</option>
-                                <option value="15">15 Minuten</option>
-                                <option value="20">20 Minuten</option>
-                                <option value="30" selected>30 Minuten</option>
-                                <option value="45">45 Minuten</option>
-                                <option value="60">60 Minuten</option>
-                            </select>
-                        </div>
-                        <div class="flex items-center space-x-2">
-                            <label for="timer-round-secs" class="text-xs font-medium text-slate-300">Runde:</label>
-                            <select id="timer-round-secs" onchange="onTimerRoundLengthChange()" class="bg-tactical-800 text-amber-400 font-bold border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-amber-500">
-                                <option value="120">2 Min</option>
-                                <option value="180" selected>3 Min</option>
-                                <option value="300">5 Min</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center space-x-4">
-                        <button type="button" id="btn-timer-mute" onclick="toggleTimerMute()" class="flex items-center space-x-1.5 text-xs text-slate-300 hover:text-white transition-colors">
-                            <span id="icon-timer-mute-wrap" class="inline-flex text-emerald-400"><i data-lucide="volume-2" class="w-4 h-4"></i></span>
-                            <span id="text-timer-mute">Ton an</span>
-                        </button>
-                        <span class="text-slate-700">|</span>
-                        <div class="flex items-center space-x-1.5 text-xs text-slate-400">
-                            <i data-lucide="shield" class="w-4 h-4 text-amber-500"></i>
-                            <span id="timer-wakelock-status">Wake-Lock aus</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-tactical-950 border border-slate-800 rounded-2xl p-6 text-center space-y-4 relative overflow-hidden">
-                    <div class="flex justify-between items-center text-xs text-slate-400">
-                        <span id="timer-phase-badge" class="px-2.5 py-1 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/20 font-bold uppercase">Bereit</span>
-                        <span id="timer-round-info" class="font-mono text-slate-300">Runde 1 / --</span>
-                    </div>
-
-                    <div class="py-2">
-                        <div id="timer-display" class="text-6xl sm:text-7xl md:text-8xl font-black font-mono tracking-tight text-amber-400">00:00</div>
-                    </div>
-
-                    <div class="w-full bg-slate-800 rounded-full h-3 overflow-hidden border border-slate-700">
-                        <div id="timer-progress-bar" class="bg-amber-500 h-full w-0 transition-all duration-300"></div>
-                    </div>
-
-                    <div class="pt-2 space-y-1 text-center">
-                        <h4 id="timer-exercise-title" class="text-lg font-bold text-white">Technik-Fokus</h4>
-                        <p id="timer-exercise-cue" class="text-xs sm:text-sm text-slate-400 italic">Tipp: Langsam & sauber beginnen, dann Tempo steigern.</p>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 gap-3">
-                    <button type="button" id="btn-timer-start" onclick="startTimer()" class="bg-emerald-500 hover:bg-emerald-600 text-tactical-950 font-bold py-3 rounded-xl flex items-center justify-center space-x-2 transition-all shadow-lg shadow-emerald-500/20">
-                        <i data-lucide="play" class="w-5 h-5 fill-current"></i><span>Start</span>
-                    </button>
-                    <button type="button" id="btn-timer-pause" onclick="pauseTimer()" disabled class="bg-tactical-800 opacity-50 border border-slate-700 text-slate-300 font-bold py-3 rounded-xl flex items-center justify-center space-x-2 transition-all">
-                        <i data-lucide="pause" class="w-5 h-5"></i><span>Pause</span>
-                    </button>
-                    <button type="button" id="btn-timer-reset" onclick="resetTimer()" class="bg-tactical-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-bold py-3 rounded-xl flex items-center justify-center space-x-2 transition-all">
-                        <i data-lucide="rotate-ccw" class="w-5 h-5"></i><span>Reset</span>
-                    </button>
-                </div>
-
-                <button type="button" onclick="logCompletedWorkout()" class="w-full bg-tactical-800 hover:bg-slate-700 border border-amber-500/30 text-amber-400 font-semibold py-3 px-4 rounded-xl flex items-center justify-center space-x-2 text-sm transition-colors">
-                    <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-500"></i>
-                    <span>Einheit als absolviert im Protokoll loggen</span>
-                </button>
-            </div>
-        </section>
-
-        <!-- TAB 4: GUIDED P2 MOCK EXAM SIMULATOR -->
-        <section id="tab-exam" class="tab-content space-y-6 hidden">
-            <!-- Setup View -->
-            <div id="exam-setup-view" class="bg-tactical-900 border border-tactical-700 rounded-2xl p-5 md:p-8 shadow-xl max-w-3xl mx-auto space-y-6">
-                <div class="space-y-2">
-                    <div class="inline-flex items-center space-x-1.5 bg-amber-500/10 text-amber-400 border border-amber-500/20 px-3 py-1 rounded-full text-xs font-bold uppercase">
-                        <i data-lucide="award" class="w-3.5 h-3.5"></i>
-                        <span>Virtual Krav Maga Coach</span>
-                    </div>
-                    <h2 class="text-2xl font-black text-white">IKMF P2 Prüfungssimulation</h2>
-                    <p class="text-xs sm:text-sm text-slate-400">Durchlauf unter realistischem Zeitdruck mit deutscher Sprachansage, Fokus auf deine Schwachstellen und anschliessender Scorecard, die direkt deinen Katalog aktualisiert.</p>
-                </div>
-
-                <!-- Last Exam Result Banner -->
-                <div id="exam-last-result-card" class="hidden bg-tactical-950 border border-emerald-500/30 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="space-y-0.5">
-                        <span class="text-[11px] font-bold uppercase text-emerald-400">Letzte Simulation</span>
-                        <p id="exam-last-result-meta" class="text-xs text-slate-200"></p>
-                    </div>
-                    <button type="button" onclick="openAiExamDebrief()" class="px-3 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold text-xs flex items-center gap-1.5 shrink-0 transition-colors">
-                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Coach-Debrief öffnen
-                    </button>
-                </div>
-
-                <!-- Solo vs. Partner Mode Selector -->
-                <div class="space-y-2">
-                    <label class="text-xs font-bold text-slate-400 uppercase tracking-wider block">1. Prüfungs-Modus wählen</label>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <button type="button" id="btn-exam-mode-partner" onclick="selectMockExamMode('partner')" class="p-4 rounded-xl border-2 border-amber-500 bg-amber-500/10 text-left space-y-1 transition-all">
-                            <div class="flex items-center justify-between">
-                                <span class="font-bold text-sm text-white">Partner-Prüfung (Vollständig)</span>
-                                <i data-lucide="users" class="w-4 h-4 text-amber-400"></i>
-                            </div>
-                            <p class="text-xs text-slate-400">Kompletter IKMF P1/P2-Ablauf inkl. Würgen, Headlocks, Messer-Bedrohungen, Mount & Burpees über Partner.</p>
-                        </button>
-                        <button type="button" id="btn-exam-mode-solo" onclick="selectMockExamMode('solo')" class="p-4 rounded-xl border border-slate-700 bg-tactical-950 hover:border-slate-500 text-left space-y-1 transition-all">
-                            <div class="flex items-center justify-between">
-                                <span class="font-bold text-sm text-white">Solo-Prüfung (Zuhause)</span>
-                                <i data-lucide="user" class="w-4 h-4 text-emerald-400"></i>
-                            </div>
-                            <p class="text-xs text-slate-400">Nur allein ausführbare Techniken (Schatten, Kicks, Inside/Outside-Drills, Fallschule, Rollen) + Solo-Fitness.</p>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Length & Time Settings -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-tactical-950 p-4 rounded-xl border border-slate-800 text-xs">
-                    <div>
-                        <label for="exam-length-setting" class="font-medium text-slate-300 block mb-1">Prüfungsumfang:</label>
-                        <select id="exam-length-setting" onchange="updateMockExamPreview()" class="w-full bg-tactical-800 text-amber-400 font-bold border border-slate-700 rounded-lg p-2 focus:outline-none">
-                            <option value="compact" selected>Kompakt (12 Techniken + Fitness)</option>
-                            <option value="full">Vollständig (20 Techniken + Fitness)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="exam-seconds-setting" class="font-medium text-slate-300 block mb-1">Zeit pro Technik:</label>
-                        <select id="exam-seconds-setting" onchange="updateMockExamPreview()" class="w-full bg-tactical-800 text-amber-400 font-bold border border-slate-700 rounded-lg p-2 focus:outline-none">
-                            <option value="30">30 Sek (Hoher Druck)</option>
-                            <option value="45" selected>45 Sek (Standard)</option>
-                            <option value="60">60 Sek (Gründlich)</option>
-                            <option value="90">90 Sek (Ausführlich)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <p id="exam-preview-summary" class="text-xs text-slate-400 text-center"></p>
-
-                <button type="button" onclick="startMockExam()" class="w-full bg-amber-500 hover:bg-amber-600 text-tactical-950 font-black py-3.5 px-6 rounded-xl flex items-center justify-center space-x-2 shadow-lg shadow-amber-500/20 transition-all text-sm">
-                    <i data-lucide="play" class="w-5 h-5 fill-current"></i>
-                    <span>Prüfungssimulation jetzt starten</span>
-                </button>
-            </div>
-
-            <!-- Live Exam View -->
-            <div id="exam-live-view" class="hidden bg-tactical-900 border border-amber-500/40 rounded-2xl p-5 md:p-8 shadow-2xl max-w-3xl mx-auto space-y-6">
-                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span id="exam-live-block" class="px-3 py-1 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/30 font-bold uppercase">Block 1</span>
-                    <div class="flex items-center gap-3">
-                        <span id="exam-live-step-counter" class="font-mono text-slate-300 font-bold">Aufgabe 1 / 13</span>
-                        <button type="button" onclick="toggleExamMute()" class="flex items-center gap-1.5 text-slate-300 hover:text-white">
-                            <span id="icon-exam-mute-wrap" class="inline-flex text-emerald-400"><i data-lucide="volume-2" class="w-4 h-4"></i></span>
-                            <span id="text-exam-mute">Ansage an</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="bg-tactical-950 border border-slate-800 rounded-2xl p-6 text-center space-y-4">
-                    <div>
-                        <span id="exam-live-code" class="text-xs font-black px-2.5 py-1 rounded bg-amber-500 text-tactical-950">P2E1</span>
-                    </div>
-                    <h3 id="exam-live-title" class="text-2xl sm:text-3xl font-black text-white leading-snug">Technik</h3>
-                    <p id="exam-live-en" class="text-xs text-slate-500 italic font-mono"></p>
-
-                    <div id="exam-live-clock" class="text-6xl sm:text-7xl font-black font-mono text-amber-400 py-2">00:45</div>
-
-                    <div class="w-full bg-slate-800 rounded-full h-3 overflow-hidden border border-slate-700">
-                        <div id="exam-live-progress" class="bg-gradient-to-r from-amber-500 to-emerald-400 h-full w-0 transition-all duration-300"></div>
-                    </div>
-
-                    <p id="exam-live-cue" class="text-xs sm:text-sm text-slate-300 italic max-w-xl mx-auto pt-1"></p>
-                    <p id="exam-live-next" class="text-[11px] text-slate-500 font-medium pt-2 border-t border-slate-900"></p>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <button type="button" id="btn-exam-pause" onclick="togglePauseMockExam()" class="bg-tactical-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold py-3 rounded-xl flex items-center justify-center gap-2 text-sm transition-colors">
-                        <i data-lucide="pause" class="w-4 h-4"></i><span>Pause</span>
-                    </button>
-                    <button type="button" onclick="nextMockExamItem()" class="bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold py-3 rounded-xl flex items-center justify-center gap-2 text-sm transition-colors">
-                        <i data-lucide="skip-forward" class="w-4 h-4"></i><span>Nächste Aufgabe</span>
-                    </button>
-                    <button type="button" onclick="abortMockExamToScorecard()" class="bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-300 font-bold py-3 rounded-xl flex items-center justify-center gap-2 text-sm transition-colors">
-                        <i data-lucide="flag" class="w-4 h-4"></i><span>Beenden & Bewerten</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- End-of-Exam Scorecard View -->
-            <div id="exam-scorecard-view" class="hidden bg-tactical-900 border border-emerald-500/30 rounded-2xl p-5 md:p-8 shadow-xl max-w-3xl mx-auto space-y-5">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <span class="text-xs font-bold uppercase text-emerald-400">Auswertung · End-of-Exam Scorecard</span>
-                        <h3 class="text-xl font-black text-white mt-0.5">Bewerte deine geprüften Techniken</h3>
-                        <p id="exam-scorecard-summary" class="text-xs text-slate-300 mt-1"></p>
-                    </div>
-                    <button type="button" onclick="cancelMockExam()" class="text-xs text-slate-400 hover:text-white underline self-start">Neue Simulation</button>
-                </div>
-
-                <div id="exam-scorecard-list" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-800">
-                    <button type="button" onclick="applyExamScorecardResults()" class="bg-emerald-500 hover:bg-emerald-600 text-tactical-950 font-black py-3 px-4 rounded-xl flex items-center justify-center gap-2 text-sm transition-colors shadow-lg shadow-emerald-500/20">
-                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                        <span>In Katalog & Barometer übernehmen</span>
-                    </button>
-                    <button type="button" onclick="applyExamScorecardResults(); openAiExamDebrief();" class="bg-amber-500 hover:bg-amber-600 text-tactical-950 font-black py-3 px-4 rounded-xl flex items-center justify-center gap-2 text-sm transition-colors">
-                        <i data-lucide="sparkles" class="w-4 h-4"></i>
-                        <span>Speichern & Coach-Debrief starten</span>
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- TAB 5: IKMF TECHNIK-KATALOG & VIDEO-STUDIO -->
-        <section id="tab-catalog" class="tab-content space-y-6 hidden">
-            <div class="bg-tactical-900 border border-tactical-700 rounded-2xl p-5 md:p-6 shadow-md space-y-4">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                        <h2 class="text-xl font-bold text-white flex items-center gap-2">
-                            <i data-lucide="book-open" class="w-5 h-5 text-amber-500"></i>
-                            IKMF P1 & P2 Technik-Katalog & Video-Studio
-                        </h2>
-                        <p class="text-xs text-slate-400">Offizieller Lehrplan P1–P2 (2026) mit Schritt-für-Schritt-Lernkarten, privatem Offline-Videospeicher (Zeitlupe, A–B Loop, Marker) & YouTube-Fokus-Player.</p>
-                    </div>
-
-                    <button type="button" onclick="openAddTechniqueModal()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-tactical-950 font-bold text-xs flex items-center gap-1.5 transition-all shadow-md self-start md:self-auto">
-                        <i data-lucide="plus" class="w-4 h-4"></i>
-                        <span>Eigene Technik hinzufügen</span>
-                    </button>
-                </div>
-
-                <div class="flex flex-col sm:flex-row gap-3">
-                    <div class="relative flex-grow">
-                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-                        <input type="text" id="catalog-search" oninput="debouncedRenderCatalog()" placeholder="Technik, Code oder Notiz suchen (z.B. Inside Defense, P2H...)" class="w-full bg-tactical-950 text-slate-200 border border-slate-700 rounded-xl pl-9 pr-4 py-2 text-xs focus:outline-none focus:border-amber-500">
-                    </div>
-
-                    <select id="catalog-category-filter" onchange="renderTechniqueCatalog()" aria-label="Kategorie filtern" class="bg-tactical-950 text-slate-300 border border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-amber-500">
-                        <option value="all">Alle Kategorien</option>
-                        <option value="p1">P1 (alle)</option>
-                        <option value="striking">P2 Schläge & Tritte</option>
-                        <option value="defense">P2 Abwehr gegen Schläge & Tritte</option>
-                        <option value="knife">P2 Messer-Bedrohung</option>
-                        <option value="release">P2 Befreiungen & Boden</option>
-                        <option value="tactics">P2 Fallen, Stock & Taktik</option>
-                        <option value="extra">Extras (nicht im P1/P2-Lehrplan)</option>
-                    </select>
-
-                    <select id="catalog-status-filter" onchange="renderTechniqueCatalog()" aria-label="Status filtern" class="bg-tactical-950 text-slate-300 border border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-amber-500">
-                        <option value="all">Alle Status</option>
-                        <option value="0">Nicht geübt</option>
-                        <option value="1">In Arbeit</option>
-                        <option value="2">Prüfungssicher</option>
-                    </select>
-                </div>
-
-                <div id="catalog-summary" class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400"></div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2" id="catalog-cards-container"></div>
-            </div>
-        </section>
-
-        <!-- TAB 6: AUGEN-ZU STRESS-DRILL -->
-        <section id="tab-drill" class="tab-content space-y-6 hidden">
-            <div class="bg-tactical-900 border border-tactical-700 rounded-2xl p-5 md:p-8 shadow-xl max-w-2xl mx-auto space-y-6">
-                <div class="text-center space-y-2">
-                    <div class="inline-flex items-center space-x-1.5 bg-red-500/10 text-red-400 border border-red-500/20 px-3 py-1 rounded-full text-xs font-bold uppercase">
-                        <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
-                        <span>Reaktions- & Stress-Generator</span>
-                    </div>
-                    <h2 class="text-2xl font-black text-white">Augen-Zu Stress-Drill</h2>
-                    <p class="text-xs text-slate-400 max-w-md mx-auto">Schliesse die Augen. Die App ruft in unregelmässigen Abständen zufällige P2-Angriffe auf Deutsch ab. Reagiere explosiv aus der Bewegung!</p>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-tactical-950 p-4 rounded-xl border border-slate-800 text-xs">
-                    <div>
-                        <label class="font-medium text-slate-300 block mb-1">Zufalls-Intervall:</label>
-                        <select id="drill-interval-setting" class="w-full bg-tactical-800 text-amber-400 font-bold border border-slate-700 rounded-lg p-2 focus:outline-none">
-                            <option value="3-6">Schnell (3 – 6 Sek)</option>
-                            <option value="3-7" selected>Taktisch (3 – 7 Sek)</option>
-                            <option value="5-10">Standard (5 – 10 Sek)</option>
-                            <option value="8-14">Erholt (8 – 14 Sek)</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="font-medium text-slate-300 block mb-1">Angriffs-Kategorie:</label>
-                        <select id="drill-category-setting" class="w-full bg-tactical-800 text-amber-400 font-bold border border-slate-700 rounded-lg p-2 focus:outline-none">
-                            <option value="all">Alle P1 & P2 Angriffe</option>
-                            <option value="strikes">Nur Schläge / Tritte</option>
-                            <option value="chokes">Nur Würgen / Headlocks</option>
-                            <option value="ground">Nur Boden</option>
-                            <option value="knife">Nur Messer</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="bg-tactical-950 border-2 border-red-500/30 rounded-2xl p-8 text-center min-h-[190px] flex flex-col items-center justify-center space-y-3 relative">
-                    <div class="absolute top-3 left-4 right-4 flex items-center justify-between text-[11px] text-slate-400">
-                        <span id="drill-call-counter" class="font-mono bg-tactical-900 border border-slate-800 px-2 py-0.5 rounded">Aufrufe: 0</span>
-                        <button type="button" id="btn-drill-mute" onclick="toggleDrillMute()" class="flex items-center space-x-1.5 text-slate-300 hover:text-white transition-colors">
-                            <span id="icon-drill-mute-wrap" class="inline-flex text-emerald-400"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i></span>
-                            <span id="text-drill-mute">Audio an</span>
-                        </button>
-                    </div>
-                    <div id="drill-status-text" class="text-xs font-bold tracking-widest text-slate-500 uppercase pt-4">Drill Bereit</div>
-                    <div id="drill-attack-display" class="text-2xl sm:text-3xl font-black text-amber-400">---</div>
-                    <div id="drill-cue-display" class="text-xs text-slate-400 italic max-w-sm">Starte den Drill, schliesse die Augen und horche auf das Signal!</div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <button type="button" id="btn-drill-start" onclick="startStressDrill()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 rounded-xl flex items-center justify-center space-x-2 shadow-lg shadow-red-600/20 transition-all">
-                        <i data-lucide="play" class="w-5 h-5 fill-current"></i><span>Drill Starten</span>
-                    </button>
-                    <button type="button" id="btn-drill-stop" onclick="stopStressDrill()" disabled class="bg-tactical-800 opacity-50 border border-slate-700 text-slate-300 font-bold py-3.5 rounded-xl flex items-center justify-center space-x-2 transition-all">
-                        <i data-lucide="square" class="w-5 h-5"></i><span>Stopp</span>
-                    </button>
-                    <button type="button" onclick="triggerSingleStressAttack()" class="bg-tactical-800 hover:bg-slate-700 border border-slate-700 text-amber-400 font-bold py-3.5 rounded-xl flex items-center justify-center space-x-2 transition-all">
-                        <i data-lucide="volume-2" class="w-5 h-5"></i><span>1× testen</span>
-                    </button>
-                </div>
-            </div>
-        </section>
+        <!-- TECHNIQUES GRID -->
+        <div id="catalog-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
 
     </main>
 
@@ -728,7 +148,6 @@
             </div>
 
             <div class="p-4 sm:p-5 space-y-4">
-                <!-- Speed & Step Controls -->
                 <div class="flex flex-wrap items-center justify-between gap-3 bg-tactical-950 border border-slate-800 rounded-xl p-3">
                     <div class="flex flex-wrap items-center gap-1.5">
                         <span class="text-[11px] font-bold text-slate-400 uppercase mr-1">Tempo:</span>
@@ -745,7 +164,6 @@
                     </div>
                 </div>
 
-                <!-- A-B Loop Bar -->
                 <div class="flex flex-wrap items-center justify-between gap-2 bg-tactical-950 border border-slate-800 rounded-xl p-3 text-xs">
                     <div class="flex flex-wrap items-center gap-1.5">
                         <span class="text-[11px] font-bold text-slate-400 uppercase mr-1">A–B Loop:</span>
@@ -757,7 +175,6 @@
                     <span id="studio-loop-status" class="font-mono text-[11px] text-slate-400">Kein A–B Loop gesetzt</span>
                 </div>
 
-                <!-- Clickable Step Markers -->
                 <div class="bg-tactical-950 border border-slate-800 rounded-xl p-3 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="text-[11px] font-bold text-amber-400 uppercase">Schritt-Marker (Zeitstempel)</span>
@@ -780,19 +197,19 @@
         </div>
     </div>
 
-    <!-- AI COACH MODAL (Post-Exam Debrief & Technique Q&A) -->
+    <!-- AI COACH MODAL (Technique Explanations & Q&A) -->
     <div id="ai-coach-modal" role="dialog" aria-modal="true" aria-labelledby="ai-coach-title" onclick="if (event.target === this) closeAiCoachModal()" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-tactical-900 border border-amber-500/40 rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-800">
                 <div class="min-w-0">
                     <h3 id="ai-coach-title" class="text-base font-bold text-white flex items-center gap-2">
                         <i data-lucide="sparkles" class="w-5 h-5 text-amber-400 shrink-0"></i>
-                        <span>Virtual Krav Maga Coach</span>
+                        <span>Technik-Erklärung & Coach</span>
                     </h3>
                     <p id="ai-coach-subtitle" class="text-xs text-slate-400 truncate mt-0.5"></p>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" onclick="openAiSettingsModal()" title="KI-Einstellungen" class="text-xs text-slate-400 hover:text-amber-400 px-2 py-1 rounded-lg bg-tactical-800 border border-slate-700">Einstellungen</button>
+                    <button type="button" onclick="openAiSettingsModal()" class="text-xs text-slate-400 hover:text-amber-400 px-2 py-1 rounded-lg bg-tactical-800 border border-slate-700">Einstellungen</button>
                     <button type="button" aria-label="Coach schliessen" onclick="closeAiCoachModal()" class="text-slate-400 hover:text-white p-1">
                         <i data-lucide="x" class="w-5 h-5"></i>
                     </button>
@@ -805,13 +222,13 @@
             </div>
 
             <form onsubmit="submitAiCoachForm(event)" class="p-4 border-t border-slate-800 bg-tactical-950/80 flex gap-2">
-                <input type="text" id="ai-coach-question-input" placeholder="Frage an deinen P2-Coach (z.B. Wie verbessere ich die Hüftrotation?)..." class="flex-grow bg-tactical-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">
+                <input type="text" id="ai-coach-question-input" placeholder="Frage zu dieser Technik stellen..." class="flex-grow bg-tactical-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">
                 <button type="submit" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-tactical-950 font-bold text-xs shrink-0">Fragen</button>
             </form>
         </div>
     </div>
 
-    <!-- AI SETTINGS MODAL (Local-Only Gemini API Key) -->
+    <!-- AI SETTINGS MODAL -->
     <div id="ai-settings-modal" role="dialog" aria-modal="true" aria-labelledby="ai-settings-title" onclick="if (event.target === this) closeAiSettingsModal()" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-tactical-900 border border-tactical-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 relative">
             <button type="button" aria-label="Schliessen" onclick="closeAiSettingsModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white">
@@ -831,7 +248,7 @@
                 <div>
                     <label for="ai-api-key-input" class="text-slate-300 font-medium block mb-1">Gemini API-Key (optional)</label>
                     <input type="password" id="ai-api-key-input" autocomplete="off" placeholder="AIza..." class="w-full bg-tactical-950 border border-slate-700 rounded-xl p-2.5 text-slate-200 font-mono focus:outline-none focus:border-amber-500">
-                    <p class="text-[11px] text-slate-500 mt-1">Wird ausschließlich lokal in deinem Browser gespeichert – niemals in GitHub oder JSON-Backups. Kostenlosen Key gibt es in Google AI Studio.</p>
+                    <p class="text-[11px] text-slate-500 mt-1">Bleibt ausschließlich lokal in deinem Browser gespeichert – niemals in GitHub oder Backups.</p>
                 </div>
                 <div>
                     <label for="ai-model-select" class="text-slate-300 font-medium block mb-1">Gemini Modell</label>
@@ -849,60 +266,6 @@
         </div>
     </div>
 
-    <!-- BACKUP & SYNC MODAL -->
-    <div id="backup-modal" role="dialog" aria-modal="true" aria-labelledby="backup-modal-title" onclick="if (event.target === this) closeBackupModal()" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-tactical-900 border border-tactical-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5 relative">
-            <button type="button" aria-label="Schliessen" onclick="closeBackupModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-
-            <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/30 flex items-center justify-center">
-                    <i data-lucide="database" class="w-5 h-5"></i>
-                </div>
-                <div>
-                    <h3 id="backup-modal-title" class="text-lg font-bold text-white">Backup & Geräte-Sync</h3>
-                    <p class="text-xs text-slate-400">Sichere deinen Trainingsfortschritt oder übertrage ihn aufs Handy (private Offline-Clips bleiben aus Datenschutzgründen lokal am Gerät).</p>
-                </div>
-            </div>
-
-            <div class="space-y-2 pt-1">
-                <label class="text-xs font-bold text-slate-300 block">1. Daten Sichern (Exportieren)</label>
-                <div class="grid grid-cols-2 gap-3">
-                    <button type="button" onclick="exportDataAsJSON()" class="bg-tactical-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold py-2.5 px-3 rounded-xl flex items-center justify-center space-x-2 transition-colors">
-                        <i data-lucide="download" class="w-4 h-4 text-amber-500"></i><span>JSON-Datei Download</span>
-                    </button>
-                    <button type="button" onclick="copyDataToClipboard()" class="bg-tactical-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold py-2.5 px-3 rounded-xl flex items-center justify-center space-x-2 transition-colors">
-                        <i data-lucide="copy" class="w-4 h-4 text-emerald-400"></i><span>In Zwischenablage</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="space-y-2 pt-2 border-t border-slate-800">
-                <label class="text-xs font-bold text-slate-300 block">2. Daten Wiederherstellen / Importieren</label>
-                <div class="flex items-center gap-2">
-                    <input type="file" id="import-file-input" accept=".json" class="hidden" onchange="importDataFromFile(event)">
-                    <button type="button" onclick="document.getElementById('import-file-input').click()" class="w-full bg-tactical-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold py-2.5 px-3 rounded-xl flex items-center justify-center space-x-2 transition-colors">
-                        <i data-lucide="upload" class="w-4 h-4 text-amber-500"></i><span>JSON-Backup Datei Auswählen</span>
-                    </button>
-                </div>
-                <div class="space-y-1.5 pt-1">
-                    <textarea id="import-text-area" rows="3" placeholder="Oder kopierten JSON-Code hier einfügen..." class="w-full bg-tactical-950 text-slate-300 text-xs border border-slate-700 rounded-xl p-3 focus:outline-none focus:border-amber-500 font-mono"></textarea>
-                    <button type="button" onclick="importDataFromText()" class="w-full bg-amber-500 hover:bg-amber-600 text-tactical-950 font-bold text-xs py-2 rounded-xl transition-colors">
-                        Text-Backup Anwenden
-                    </button>
-                </div>
-            </div>
-
-            <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
-                <span class="text-xs text-slate-500">Standardwerte wiederherstellen?</span>
-                <button type="button" onclick="resetAllAppData()" class="text-xs text-red-400 hover:text-red-300 font-semibold underline">
-                    App Zurücksetzen
-                </button>
-            </div>
-        </div>
-    </div>
-
     <!-- ADD CUSTOM TECHNIQUE MODAL -->
     <div id="tech-modal" role="dialog" aria-modal="true" aria-labelledby="tech-modal-title" onclick="if (event.target === this) closeAddTechniqueModal()" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-tactical-900 border border-tactical-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 relative">
@@ -916,32 +279,36 @@
 
             <form id="custom-tech-form" onsubmit="handleSaveCustomTechnique(event)" class="space-y-3 text-xs">
                 <div>
-                    <label class="text-slate-300 font-medium block mb-1">Technik Name (DE & EN)</label>
-                    <input type="text" id="custom-tech-name" required placeholder="z.B. Hammerfist diagonal (Hammerfaust)" class="w-full bg-tactical-950 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-amber-500">
+                    <label class="text-slate-300 font-medium block mb-1">Technik Name</label>
+                    <input type="text" id="custom-tech-name" required placeholder="z.B. Verteidigung gegen Griff am Revers" class="w-full bg-tactical-950 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-amber-500">
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="text-slate-300 font-medium block mb-1">Stufe / Level</label>
+                        <label class="text-slate-300 font-medium block mb-1">Stufe</label>
                         <select id="custom-tech-level" class="w-full bg-tactical-950 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none">
-                            <option value="P2">P2 Advanced</option>
-                            <option value="P1">P1 Basis</option>
+                            <option value="P1">P1</option>
+                            <option value="P2">P2</option>
+                            <option value="P3">P3</option>
+                            <option value="P4">P4</option>
+                            <option value="P5">P5</option>
                         </select>
                     </div>
                     <div>
                         <label class="text-slate-300 font-medium block mb-1">Kategorie</label>
                         <select id="custom-tech-category" class="w-full bg-tactical-950 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none">
-                            <option value="striking">Schläge & Tritte</option>
-                            <option value="defense">Abwehr gegen Schläge & Tritte</option>
-                            <option value="knife">Messer-Bedrohung</option>
-                            <option value="release">Befreiungen & Boden</option>
-                            <option value="tactics">Fallen, Stock & Taktik</option>
+                            <option value="striking">Stellungen, Schläge & Tritte</option>
+                            <option value="defense">Abwehr (Schläge & Tritte)</option>
+                            <option value="release">Befreiungen, Griffe & Boden</option>
+                            <option value="weapon">Messer, Stock & Gegenstände</option>
+                            <option value="falls">Fallen, Rollen & Aufstehen</option>
+                            <option value="tactics">Taktik, Kampfspiele & Fitness</option>
                         </select>
                     </div>
                 </div>
 
                 <div>
-                    <label class="text-slate-300 font-medium block mb-1">Kurzbeschreibung</label>
+                    <label class="text-slate-300 font-medium block mb-1">Erklärung</label>
                     <textarea id="custom-tech-desc" rows="2" placeholder="Wichtige Prinzipien & Ausführung..." class="w-full bg-tactical-950 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-amber-500"></textarea>
                 </div>
 
@@ -951,7 +318,7 @@
                 </div>
 
                 <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-tactical-950 font-bold text-sm py-3 rounded-xl transition-all shadow-md mt-2">
-                    Technik Speichern
+                    Technik speichern
                 </button>
             </form>
         </div>
@@ -974,7 +341,7 @@
             <form onsubmit="handleSaveTechniqueVideo(event)" class="space-y-3 text-xs">
                 <input type="hidden" id="video-tech-id">
                 <div>
-                    <label class="text-slate-300 font-medium block mb-1">Video-Link (z.B. nicht gelistetes YouTube-Video)</label>
+                    <label class="text-slate-300 font-medium block mb-1">Video-Link (z.B. YouTube oder eigenes nicht gelistetes Video)</label>
                     <input type="url" id="video-url" required placeholder="https://www.youtube.com/watch?v=..." class="w-full bg-tactical-950 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-amber-500">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
@@ -984,10 +351,10 @@
                     </div>
                     <div>
                         <label class="text-slate-300 font-medium block mb-1">Bezeichnung (optional)</label>
-                        <input type="text" id="video-label" placeholder="z.B. Trainer-Video" class="w-full bg-tactical-950 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-amber-500">
+                        <input type="text" id="video-label" placeholder="z.B. Trainer-Demo" class="w-full bg-tactical-950 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-amber-500">
                     </div>
                 </div>
-                <p class="text-[11px] text-slate-500">Bei YouTube öffnet der Link direkt im Fokus-Player an der angegebenen Startzeit.</p>
+                <p class="text-[11px] text-slate-500">Bei YouTube springt der Fokus-Player direkt zur angegebenen Startzeit.</p>
                 <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-tactical-950 font-bold text-sm py-3 rounded-xl transition-all shadow-md">
                     Video-Link speichern
                 </button>
@@ -1020,37 +387,66 @@
         </div>
     </div>
 
+    <!-- BACKUP & SYNC MODAL -->
+    <div id="backup-modal" role="dialog" aria-modal="true" aria-labelledby="backup-modal-title" onclick="if (event.target === this) closeBackupModal()" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-tactical-900 border border-tactical-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5 relative">
+            <button type="button" aria-label="Schliessen" onclick="closeBackupModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/30 flex items-center justify-center">
+                    <i data-lucide="database" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 id="backup-modal-title" class="text-lg font-bold text-white">Backup & Geräte-Sync</h3>
+                    <p class="text-xs text-slate-400">Sichere deine Notizen, eigenen Techniken und Video-Links (lokale Offline-Clips bleiben privat auf dem jeweiligen Gerät).</p>
+                </div>
+            </div>
+
+            <div class="space-y-2 pt-1">
+                <label class="text-xs font-bold text-slate-300 block">1. Daten sichern (Exportieren)</label>
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" onclick="exportDataAsJSON()" class="bg-tactical-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold py-2.5 px-3 rounded-xl flex items-center justify-center space-x-2 transition-colors">
+                        <i data-lucide="download" class="w-4 h-4 text-amber-500"></i><span>JSON-Datei Download</span>
+                    </button>
+                    <button type="button" onclick="copyDataToClipboard()" class="bg-tactical-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold py-2.5 px-3 rounded-xl flex items-center justify-center space-x-2 transition-colors">
+                        <i data-lucide="copy" class="w-4 h-4 text-emerald-400"></i><span>In Zwischenablage</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-slate-800">
+                <label class="text-xs font-bold text-slate-300 block">2. Daten wiederherstellen / importieren</label>
+                <div class="flex items-center gap-2">
+                    <input type="file" id="import-file-input" accept=".json" class="hidden" onchange="importDataFromFile(event)">
+                    <button type="button" onclick="document.getElementById('import-file-input').click()" class="w-full bg-tactical-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold py-2.5 px-3 rounded-xl flex items-center justify-center space-x-2 transition-colors">
+                        <i data-lucide="upload" class="w-4 h-4 text-amber-500"></i><span>JSON-Backup Datei auswählen</span>
+                    </button>
+                </div>
+                <div class="space-y-1.5 pt-1">
+                    <textarea id="import-text-area" rows="3" placeholder="Oder kopierten JSON-Code hier einfügen..." class="w-full bg-tactical-950 text-slate-300 text-xs border border-slate-700 rounded-xl p-3 focus:outline-none focus:border-amber-500 font-mono"></textarea>
+                    <button type="button" onclick="importDataFromText()" class="w-full bg-amber-500 hover:bg-amber-600 text-tactical-950 font-bold text-xs py-2 rounded-xl transition-colors">
+                        Text-Backup anwenden
+                    </button>
+                </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
+                <span class="text-xs text-slate-500">Notizen & Links zurücksetzen?</span>
+                <button type="button" onclick="resetAllAppData()" class="text-xs text-red-400 hover:text-red-300 font-semibold underline">
+                    Zurücksetzen
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- NON-BLOCKING TOAST NOTIFICATIONS -->
     <div id="toast-container" aria-live="polite" class="fixed top-20 right-4 z-[60] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
-    <!-- BOTTOM MOBILE NAVIGATION BAR (6 Tabs) -->
-    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-tactical-900 border-t border-slate-800 z-40 safe-area-bottom">
-        <div class="grid grid-cols-6 text-center text-[10px] font-semibold py-1.5 text-slate-400">
-            <button type="button" onclick="switchTab('dashboard')" id="nav-mob-dashboard" class="tab-mob-btn flex flex-col items-center py-1 text-amber-400">
-                <i data-lucide="layout-dashboard" class="w-4 h-4 mb-0.5"></i><span>Home</span>
-            </button>
-            <button type="button" onclick="switchTab('planner')" id="nav-mob-planner" class="tab-mob-btn flex flex-col items-center py-1 hover:text-slate-200">
-                <i data-lucide="calendar" class="w-4 h-4 mb-0.5"></i><span>Planer</span>
-            </button>
-            <button type="button" onclick="switchTab('timer')" id="nav-mob-timer" class="tab-mob-btn flex flex-col items-center py-1 hover:text-slate-200">
-                <i data-lucide="timer" class="w-4 h-4 mb-0.5"></i><span>Timer</span>
-            </button>
-            <button type="button" onclick="switchTab('exam')" id="nav-mob-exam" class="tab-mob-btn flex flex-col items-center py-1 hover:text-slate-200">
-                <i data-lucide="award" class="w-4 h-4 mb-0.5"></i><span>Prüfung</span>
-            </button>
-            <button type="button" onclick="switchTab('catalog')" id="nav-mob-catalog" class="tab-mob-btn flex flex-col items-center py-1 hover:text-slate-200">
-                <i data-lucide="book-open" class="w-4 h-4 mb-0.5"></i><span>Katalog</span>
-            </button>
-            <button type="button" onclick="switchTab('drill')" id="nav-mob-drill" class="tab-mob-btn flex flex-col items-center py-1 hover:text-slate-200">
-                <i data-lucide="zap" class="w-4 h-4 mb-0.5"></i><span>Drill</span>
-            </button>
-        </div>
-    </nav>
-
-    <!-- MODULAR APPLICATION SCRIPTS (GitHub Pages & file:// compatible) -->
+    <!-- MODULAR APPLICATION SCRIPTS -->
     <script src="js/data.js"></script>
     <script src="js/video-studio.js"></script>
-    <script src="js/mock-exam.js"></script>
     <script src="js/ai-coach.js"></script>
     <script src="js/app.js"></script>
 </body>
